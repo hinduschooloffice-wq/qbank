@@ -1,0 +1,2041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hindu Higher Secondary School — Question Paper Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Noto+Serif+Tamil:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Tamil', sans-serif;
+    }
+    .paper-font {
+      font-family: 'Noto Serif', 'Noto Serif Tamil', Georgia, serif;
+    }
+    @media print {
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #paper-wrapper {
+        box-shadow: none !important;
+        border: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+      .page-break-before {
+        page-break-before: always;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Toast Notification -->
+  <div id="toast-box" class="no-print fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-2xl border border-slate-700 transition-all"></div>
+
+  <!-- Login Modal Overlay -->
+  <div id="login-modal" class="no-print fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+        <div id="login-logo-holder" class="w-14 h-14 shrink-0 flex items-center justify-center"></div>
+        <div>
+          <h2 class="text-base font-extrabold text-blue-950 leading-tight">HINDU HIGHER SECONDARY SCHOOL</h2>
+          <p class="text-[11px] font-semibold text-amber-600">SINCE 1912 • Secured Exam &amp; Question Bank Portal</p>
+        </div>
+      </div>
+
+      <!-- Mode Switch: Cloud Login vs Local Mode -->
+      <div id="cloud-status-pill" class="px-3 py-1.5 rounded-xl bg-slate-100 text-[11px] font-semibold text-slate-700 flex items-center justify-between">
+        <span>Mode: <strong id="auth-mode-label">Local Offline Mode</strong></span>
+        <span id="detected-ip-badge" class="font-mono text-[10px] text-slate-500">IP: Checking...</span>
+      </div>
+
+      <!-- Cloud Email/Password Form (Shown when Supabase is connected) -->
+      <div id="cloud-login-fields" class="hidden space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Staff / Director Email</label>
+          <input type="email" id="cloud-email" placeholder="director@hhss.edu.in" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Password</label>
+          <input type="password" id="cloud-password" placeholder="••••••••" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <button type="button" onclick="performCloudLogin()" class="w-full py-2.5 px-3 rounded-xl bg-blue-950 hover:bg-blue-900 text-white text-xs font-bold shadow transition">
+          Sign In Securely
+        </button>
+      </div>
+
+      <!-- Local / Quick Login Form -->
+      <div id="local-login-fields" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Role / Access Level</label>
+          <select id="login-role" onchange="onLoginRoleChange()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white focus:ring-2 focus:ring-indigo-500">
+            <option value="admin">Director / Administrator (All Classes &amp; Subjects + Remote Access + Word/PDF)</option>
+            <option value="staff">Subject Teacher (School Campus Only + Assigned Class &amp; Subject + PDF)</option>
+          </select>
+        </div>
+
+        <div id="login-profile-wrap" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Assigned Class</label>
+            <select id="login-class" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white">
+              <option value="10">Class 10 (SSLC)</option>
+              <option value="12">Class 12 (HSC)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Assigned Subject</label>
+            <select id="login-subject" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white">
+              <option value="Mathematics">Mathematics / கணிதம்</option>
+              <option value="Science">Science / அறிவியல்</option>
+              <option value="Social Science">Social Science / சமூக அறிவியல்</option>
+              <option value="Tamil">Tamil / தமிழ்</option>
+              <option value="English">English</option>
+              <option value="Physics">Physics / இயற்பியல்</option>
+              <option value="Chemistry">Chemistry / வேதியியல்</option>
+              <option value="Biology">Biology / உயிரியல்</option>
+              <option value="Computer Science">Computer Science / கணினி அறிவியல்</option>
+              <option value="Commerce">Commerce / வணிகவியல்</option>
+              <option value="Accountancy">Accountancy / கணக்குப்பதிவியல்</option>
+              <option value="Economics">Economics / பொருளியல்</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Passcode</label>
+          <input type="password" id="login-pass" value="admin123" placeholder="Enter passcode" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button type="button" onclick="submitLocalLogin()" class="w-full py-2.5 px-3 rounded-xl bg-blue-950 hover:bg-blue-900 text-white text-xs font-bold shadow transition">
+            Sign In to Portal
+          </button>
+          <button type="button" onclick="quickLogin('admin')" class="flex-1 py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-blue-950 text-[11px] font-bold border border-slate-300 transition">
+            Quick: Director
+          </button>
+          <button type="button" onclick="quickLogin('staff', '10', 'Mathematics')" class="flex-1 py-2 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-[11px] font-bold border border-indigo-200 transition">
+            Quick: Cls 10 Maths
+          </button>
+          <button type="button" onclick="quickLogin('staff', '12', 'Mathematics')" class="flex-1 py-2 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-[11px] font-bold border border-indigo-200 transition">
+            Quick: Cls 12 Maths
+          </button>
+        </div>
+      </div>
+
+      <p id="login-error-msg" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5"></p>
+    </div>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="no-print bg-blue-950 text-white shadow-lg sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div id="navbar-logo-holder" class="w-10 h-10 bg-white rounded-xl p-1 flex items-center justify-center shrink-0"></div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight">HINDU HIGHER SECONDARY SCHOOL</h1>
+            <span id="role-badge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-400 text-blue-950">DIRECTOR</span>
+          </div>
+          <p class="text-[11px] text-blue-200">Samacheer Kalvi Class 10 &amp; 12 Bilingual Exam Generator</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" id="tab-btn-generator" onclick="switchMainTab('generator')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-blue-950 shadow">
+          Paper Generator
+        </button>
+        <button type="button" id="tab-btn-bank" onclick="switchMainTab('bank')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-900/70 hover:bg-blue-800 text-white">
+          Question Bank (<span id="bank-count-badge">0</span>)
+        </button>
+        <button type="button" id="btn-security-settings" onclick="openSecurityModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-blue-950 shadow">
+          🔒 Cloud &amp; Campus IP Lock
+        </button>
+        <button type="button" id="btn-download-app" onclick="downloadStandaloneApp()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow flex items-center gap-1.5">
+          <span>⬇ Download App (.html)</span>
+        </button>
+        <button type="button" onclick="openLoginModal()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-blue-900 hover:bg-blue-800 text-blue-100 border border-blue-700">
+          Switch Profile
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== TAB 1: PAPER GENERATOR ==================== -->
+  <main id="view-generator" class="max-w-7xl w-full mx-auto px-4 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1">
+
+    <!-- Left Control Panel -->
+    <aside class="no-print lg:col-span-5 space-y-4">
+
+      <!-- Step 1: Class, Subject, Medium & Multi-Select Filters -->
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">Step 1 • Syllabus &amp; Source Filters</h2>
+          <span class="text-[11px] font-semibold text-slate-500">Multi-Select Enabled</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Standard / Class</label>
+            <select id="sel-class" onchange="onClassOrSubjectChange()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold bg-slate-50 disabled:opacity-75 disabled:cursor-not-allowed">
+              <option value="10" selected>Class 10 (SSLC)</option>
+              <option value="12">Class 12 (HSC)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Subject</label>
+            <select id="sel-subject" onchange="onClassOrSubjectChange()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold bg-slate-50 disabled:opacity-75 disabled:cursor-not-allowed">
+              <option value="Mathematics" selected>Mathematics / கணிதம்</option>
+              <option value="Science">Science / அறிவியல்</option>
+              <option value="Social Science">Social Science / சமூக அறிவியல்</option>
+              <option value="Tamil">Tamil / தமிழ்</option>
+              <option value="English">English</option>
+              <option value="Physics">Physics / இயற்பியல்</option>
+              <option value="Chemistry">Chemistry / வேதியியல்</option>
+              <option value="Biology">Biology / உயிரியல்</option>
+              <option value="Computer Science">Computer Science / கணினி அறிவியல்</option>
+              <option value="Commerce">Commerce / வணிகவியல்</option>
+              <option value="Accountancy">Accountancy / கணக்குப்பதிவியல்</option>
+              <option value="Economics">Economics / பொருளியல்</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Medium Selector -->
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Question Paper Medium</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" id="med-bilingual" onclick="setMedium('bilingual')" class="py-2 px-2 rounded-xl text-xs font-bold border-2 border-indigo-600 bg-indigo-50 text-indigo-800">
+              தமிழ் + EN
+            </button>
+            <button type="button" id="med-tamil" onclick="setMedium('tamil')" class="py-2 px-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50">
+              தமிழ் Only
+            </button>
+            <button type="button" id="med-english" onclick="setMedium('english')" class="py-2 px-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50">
+              English Only
+            </button>
+          </div>
+        </div>
+
+        <!-- Multi-Select Chapters & Exercises -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="relative">
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Chapters / Units (Multi)</label>
+            <button type="button" onclick="toggleMultiDropdown('unit-dropdown')" class="w-full flex items-center justify-between rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold text-left">
+              <span id="unit-summary-label" class="truncate">All Chapters</span>
+              <span class="text-slate-400 ml-1">▾</span>
+            </button>
+            <div id="unit-dropdown" class="hidden absolute left-0 right-0 mt-1 bg-white border border-slate-300 rounded-xl shadow-xl z-20 p-2 max-h-52 overflow-y-auto space-y-1">
+              <div class="flex justify-between pb-1 mb-1 border-b border-slate-100 text-[11px]">
+                <button type="button" onclick="selectAllUnits(true)" class="text-indigo-600 font-bold hover:underline">Select All</button>
+                <button type="button" onclick="selectAllUnits(false)" class="text-slate-500 font-semibold hover:underline">Clear</button>
+              </div>
+              <div id="unit-checkbox-list" class="space-y-1"></div>
+            </div>
+          </div>
+
+          <div class="relative">
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Exercises / Sections (Multi)</label>
+            <button type="button" onclick="toggleMultiDropdown('ex-dropdown')" class="w-full flex items-center justify-between rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold text-left">
+              <span id="ex-summary-label" class="truncate">All Exercises</span>
+              <span class="text-slate-400 ml-1">▾</span>
+            </button>
+            <div id="ex-dropdown" class="hidden absolute left-0 right-0 mt-1 bg-white border border-slate-300 rounded-xl shadow-xl z-20 p-2 max-h-56 overflow-y-auto space-y-1">
+              <div class="flex justify-between pb-1 mb-1 border-b border-slate-100 text-[11px]">
+                <button type="button" onclick="selectAllExercises(true)" class="text-indigo-600 font-bold hover:underline">Select All</button>
+                <button type="button" onclick="selectAllExercises(false)" class="text-slate-500 font-semibold hover:underline">Clear</button>
+              </div>
+              <div id="ex-checkbox-list" class="space-y-1"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Source Filter Checkboxes -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-[11px] font-bold text-slate-600">Question Source Filter</label>
+            <div class="flex gap-1.5 text-[11px]">
+              <button type="button" onclick="setSourcePreset('bookback')" class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold hover:bg-emerald-200">Book Back Only</button>
+              <button type="button" onclick="setSourcePreset('interior')" class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold hover:bg-amber-200">Interior Only</button>
+              <button type="button" onclick="setSourcePreset('all')" class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 font-bold hover:bg-slate-300">Both</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer hover:bg-indigo-50">
+              <input type="checkbox" id="chk-bookback" checked onchange="onSourceCheckboxChange()" class="rounded text-indigo-600 focus:ring-indigo-500" />
+              <span class="text-xs font-semibold text-slate-800">Book Back (Exercises &amp; Examples)</span>
+            </label>
+            <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer hover:bg-indigo-50">
+              <input type="checkbox" id="chk-interior" checked onchange="onSourceCheckboxChange()" class="rounded text-indigo-600 focus:ring-indigo-500" />
+              <span class="text-xs font-semibold text-slate-800">Interior / Additional</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 2: Custom Blueprint & Anti-Copying Shuffle -->
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">Step 2 • Custom Blueprint (BB vs. Interior)</h2>
+          <span id="total-marks-pill" class="text-xs font-extrabold bg-indigo-100 text-indigo-800 px-2.5 py-0.5 rounded-full">Total: 100 Marks</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700">
+                <th class="p-2 text-left rounded-tl-lg">Section / Marks</th>
+                <th class="p-2 text-center">Book Back</th>
+                <th class="p-2 text-center">Interior</th>
+                <th class="p-2 text-center rounded-tr-lg">Subtotal</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr>
+                <td class="p-2 font-bold text-slate-800">Part I • 1-Mark (MCQ)</td>
+                <td class="p-2 text-center"><input type="number" id="bp-1m-bb" value="10" min="0" max="50" onchange="updateBlueprintTotals()" class="w-14 text-center rounded-lg border border-slate-300 py-1 font-bold" /></td>
+                <td class="p-2 text-center"><input type="number" id="bp-1m-int" value="4" min="0" max="50" onchange="updateBlueprintTotals()" class="w-14 text-center rounded-lg border border-slate-300 py-1 font-bold" /></td>
+                <td class="p-2 text-center font-extrabold text-indigo-700" id="bp-1m-sub">14 × 1 = 14</td>
+              </tr>
+              <tr>
+                <td class="p-2 font-bold text-slate-800">Part II • 2-Marks</td>
+                <td class="p-2 text-center"><input type="number" id="bp-2m-bb" value="7" min="0" max="30" onchange="updateBlueprintTotals()" class="w-14 text-center rounded-lg border border-slate-300 py-1 font-bold" /></td>
+                <td class="p-2 text-center"><input type="number" id="bp-2m-int" value="3" min="0" max="30" onchange="updateBlueprintTotals()" class="w-14 text-center rounded-lg border border-slate-300 py-1 font-bold" /></td>
+                <td class="p-2 text-center font-extrabold text-indigo-700" id="bp-2m-sub">10 × 2 = 20</td>
+              </tr>
+              <tr>
+                <td class="p-2 font-bold text-slate-800">Part III • 5-Marks</td>
+                <td class="p-2 text-center"><input type="number" id="bp-5m-bb" value="7" min="0" max="30" onchange="updateBlueprintTotals()" class="w-14 text-center rounded-lg border border-slate-300 py-1 font-bold" /></td>
+                <td class="p-2 text-center"><input type="number" id="bp-5m-int" value="3" min="0" max="30" onchange="updateBlueprintTotals()" class="w-14 text-center rounded-lg border border-slate-300 py-1 font-bold" /></td>
+                <td class="p-2 text-center font-extrabold text-indigo-700" id="bp-5m-sub">10 × 5 = 50</td>
+              </tr>
+              <tr>
+                <td class="p-2 font-bold text-slate-800">Part IV • 8-Marks</td>
+                <td class="p-2 text-center"><input type="number" id="bp-8m-bb" value="2" min="0" max="10" onchange="updateBlueprintTotals()" class="w-14 text-center rounded-lg border border-slate-300 py-1 font-bold" /></td>
+                <td class="p-2 text-center"><input type="number" id="bp-8m-int" value="0" min="0" max="10" onchange="updateBlueprintTotals()" class="w-14 text-center rounded-lg border border-slate-300 py-1 font-bold" /></td>
+                <td class="p-2 text-center font-extrabold text-indigo-700" id="bp-8m-sub">2 × 8 = 16</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+          <button type="button" onclick="generateQuestionPaper(true)" class="py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow transition">
+            ⚡ Generate Fresh Paper
+          </button>
+          <button type="button" onclick="shuffleMcqSet()" class="py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-blue-950 text-xs font-extrabold shadow transition">
+            ⇄ Shuffle MCQ Set (<span id="set-label-btn">Set A → B</span>)
+          </button>
+        </div>
+      </section>
+
+      <!-- Step 3: School Header, Watermark & Export -->
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">Step 3 • Exam Header &amp; Export</h2>
+          <span id="active-set-badge" class="text-[11px] font-extrabold px-2 py-0.5 rounded bg-amber-100 text-amber-900">SET A</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">School Name</label>
+            <input type="text" id="inp-school" value="HINDU HIGHER SECONDARY SCHOOL" oninput="renderPaper()" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-bold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Subtitle / Motto</label>
+            <input type="text" id="inp-subschool" value="SINCE 1912" oninput="renderPaper()" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Examination Title</label>
+            <input type="text" id="inp-exam" value="QUARTERLY / MID-TERM EXAMINATION - 2026" oninput="renderPaper()" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Duration</label>
+            <input type="text" id="inp-time" value="3.00 Hours" oninput="renderPaper()" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Set Code</label>
+            <select id="sel-set-code" onchange="onSetCodeChange()" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-bold bg-white">
+              <option value="SET A" selected>SET A</option>
+              <option value="SET B">SET B</option>
+              <option value="SET C">SET C</option>
+              <option value="SET D">SET D</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+          <label class="flex items-center gap-2 cursor-pointer font-semibold text-slate-700">
+            <input type="checkbox" id="chk-watermark" checked onchange="renderPaper()" class="rounded text-indigo-600" />
+            <span>Logo Watermark</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer font-semibold text-slate-700">
+            <input type="checkbox" id="chk-answerkey" checked onchange="renderPaper()" class="rounded text-indigo-600" />
+            <span>Include Answer Key</span>
+          </label>
+          <label class="text-[11px] font-bold text-indigo-600 hover:underline cursor-pointer">
+            Upload Custom Logo
+            <input type="file" accept="image/*" onchange="handleLogoUpload(event)" class="hidden" />
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
+          <button type="button" onclick="exportPdfMobileSafe()" class="py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow flex items-center justify-center gap-1.5">
+            <span>🖨 Print / Save as PDF</span>
+          </button>
+          <button type="button" id="btn-export-doc" onclick="exportWordDoc()" class="py-2.5 px-3 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold shadow flex items-center justify-center gap-1.5">
+            <span>📄 Download Word (.doc)</span>
+          </button>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Right Live A4 Question Paper Preview -->
+    <section class="lg:col-span-7">
+      <div id="paper-wrapper" class="bg-white rounded-2xl shadow-lg border border-slate-300 p-6 sm:p-10 relative overflow-hidden min-h-[900px] paper-font">
+        <!-- Watermark Layer -->
+        <div id="paper-watermark-layer" class="pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.07] z-0"></div>
+
+        <!-- Direct On-Paper Editing Helper Banner -->
+        <div class="no-print mb-3 px-3 py-2 rounded-xl bg-indigo-50 border border-indigo-200 flex flex-wrap items-center justify-between gap-2 text-xs font-sans">
+          <span class="text-indigo-900 font-semibold">✏️ <strong>Direct Paper Editing:</strong> Edit, Swap, Remove, or + Add questions directly on this sheet below.</span>
+          <button type="button" onclick="openAddToPaperModal(2)" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold shadow-sm">
+            + Add Custom Question
+          </button>
+        </div>
+
+        <!-- Actual Printable Content -->
+        <div id="paper-content" class="relative z-10 space-y-5 text-slate-900"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== TAB 2: QUESTION BANK MANAGER ==================== -->
+  <main id="view-bank" class="hidden max-w-7xl w-full mx-auto px-4 py-6 space-y-4 flex-1">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">Syllabus Question Bank — <span id="bank-profile-subtitle" class="text-indigo-700">Class 10 • Mathematics</span></h2>
+          <p class="text-xs text-slate-500">Filter by exercise to verify all mapped questions, edit any typo, push mis-mapped 2-Mark questions to 5-Mark (or vice versa), or add questions directly into the active paper.</p>
+        </div>
+        <button type="button" onclick="openQuestionModal(null)" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow">
+          + Add New Question
+        </button>
+      </div>
+
+      <!-- Exercise Quick Filter Pills -->
+      <div id="bank-ex-pills" class="flex flex-wrap gap-1.5 pb-3 mb-3 border-b border-slate-100"></div>
+
+      <!-- Search & Filter Controls -->
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-4">
+        <input type="text" id="bank-search" oninput="renderBankTable()" placeholder="Search Tamil or English text..." class="sm:col-span-2 rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+        <select id="bank-filter-marks" onchange="renderBankTable()" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white">
+          <option value="all">All Marks (1M, 2M, 5M, 8M)</option>
+          <option value="1">1 Mark (MCQ)</option>
+          <option value="2">2 Marks</option>
+          <option value="5">5 Marks</option>
+          <option value="8">8 Marks</option>
+        </select>
+        <select id="bank-filter-source" onchange="renderBankTable()" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white">
+          <option value="all">All Sources (BB &amp; Interior)</option>
+          <option value="bookback">Book Back (Exercises &amp; Examples)</option>
+          <option value="interior">Interior / Additional</option>
+        </select>
+      </div>
+
+      <!-- Question Cards List -->
+      <div id="bank-list" class="space-y-3"></div>
+    </div>
+  </main>
+
+  <!-- ==================== MODAL: DIRECTOR CLOUD & CAMPUS IP LOCK ==================== -->
+  <div id="security-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-sm font-extrabold text-blue-950">Director Security &amp; Cloud Database Settings</h3>
+          <p class="text-[11px] text-slate-500">Restrict Teacher logins strictly to Hindu Higher Secondary School campus IP while keeping Director access open anywhere.</p>
+        </div>
+        <button type="button" onclick="closeSecurityModal()" class="text-slate-400 hover:text-slate-700 text-lg font-bold">✕</button>
+      </div>
+
+      <!-- Campus IP Restriction Box -->
+      <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <label class="flex items-center gap-2 text-xs font-extrabold text-amber-950 cursor-pointer">
+            <input type="checkbox" id="sec-campus-lock" class="rounded text-amber-600" />
+            <span>Enforce School Premises IP Lock for Teachers</span>
+          </label>
+          <span id="sec-current-ip" class="text-[11px] font-mono font-bold bg-white px-2 py-0.5 rounded border border-amber-300 text-slate-700">IP: --</span>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Approved School Campus Public IP(s) (comma-separated)</label>
+          <div class="flex gap-2">
+            <input type="text" id="sec-allowed-ips" placeholder="e.g., 103.48.192.14" class="flex-1 rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-mono bg-white" />
+            <button type="button" onclick="addCurrentIpToWhitelist()" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold shrink-0">
+              + Use Current School IP
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1">When enabled, <strong>Staff</strong> accounts (Class 10 &amp; Class 12 subject profiles) are blocked outside these IP addresses, while the <strong>Director (Admin)</strong> can log in from anywhere.</p>
+        </div>
+      </div>
+
+      <!-- Supabase Cloud Sync Box -->
+      <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200 space-y-2.5">
+        <h4 class="text-xs font-extrabold text-indigo-950">Supabase Cloud Sync (Class + Subject Staff Profiles)</h4>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Supabase Project URL</label>
+          <input type="text" id="sec-sb-url" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-mono bg-white" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Supabase Anon Public Key</label>
+          <input type="password" id="sec-sb-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-mono bg-white" />
+        </div>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button type="button" onclick="pushLocalBankToSupabase()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold">
+            ⬆ Upload Current Bank to Cloud
+          </button>
+          <button type="button" onclick="pullSupabaseToLocalBank()" class="px-3 py-1.5 rounded-xl bg-white border border-indigo-300 hover:bg-indigo-100 text-indigo-900 text-[11px] font-bold">
+            ⬇ Sync Latest From Cloud
+          </button>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeSecurityModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700">Close</button>
+        <button type="button" onclick="saveSecuritySettings()" class="px-4 py-2 rounded-xl bg-blue-950 hover:bg-blue-900 text-white text-xs font-bold shadow">Save Security &amp; Cloud Config</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EDIT / ADD QUESTION ==================== -->
+  <div id="q-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="q-modal-title" class="text-sm font-extrabold text-slate-900">Edit Question</h3>
+        <button type="button" onclick="closeQuestionModal()" class="text-slate-400 hover:text-slate-700 text-lg font-bold">✕</button>
+      </div>
+
+      <input type="hidden" id="edit-q-id" />
+      <input type="hidden" id="edit-q-insert-paper" value="0" />
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Exercise</label>
+          <input type="text" id="edit-q-ex" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-semibold" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Marks</label>
+          <select id="edit-q-marks" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-bold bg-white">
+            <option value="1">1 Mark</option>
+            <option value="2">2 Marks</option>
+            <option value="5">5 Marks</option>
+            <option value="8">8 Marks</option>
+          </select>
+        </div>
+        <div class="col-span-2">
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Source Category</label>
+          <select id="edit-q-source" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-bold bg-white">
+            <option value="bookback">Book Back (Exercises &amp; Examples)</option>
+            <option value="interior">Interior / Additional</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-[11px] font-bold text-slate-600 mb-1">Tamil Question (தமிழ் வினா)</label>
+        <textarea id="edit-q-ta" rows="2" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"></textarea>
+      </div>
+
+      <div>
+        <label class="block text-[11px] font-bold text-slate-600 mb-1">English Question</label>
+        <textarea id="edit-q-en" rows="2" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"></textarea>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Tamil MCQ Options (comma-separated, for 1M)</label>
+          <input type="text" id="edit-q-opt-ta" placeholder="விருப்பம் 1, விருப்பம் 2, விருப்பம் 3, விருப்பம் 4" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">English MCQ Options (comma-separated, for 1M)</label>
+          <input type="text" id="edit-q-opt-en" placeholder="Option A, Option B, Option C, Option D" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-[11px] font-bold text-slate-600 mb-1">Answer / Key</label>
+        <input type="text" id="edit-q-ans" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-semibold" />
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeQuestionModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700">Cancel</button>
+        <button type="button" onclick="saveQuestionModal()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow">Save &amp; Update Paper</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SWAP SINGLE QUESTION ==================== -->
+  <div id="swap-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full p-6 space-y-4 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-sm font-extrabold text-slate-900">Swap Question in Exam Paper</h3>
+          <p class="text-[11px] text-slate-500">Choose a replacement question from the same exercise, chapter, or full subject.</p>
+        </div>
+        <button type="button" onclick="closeSwapModal()" class="text-slate-400 hover:text-slate-700 text-lg font-bold">✕</button>
+      </div>
+
+      <div class="flex gap-2">
+        <select id="swap-scope" onchange="renderSwapCandidates()" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-bold bg-white">
+          <option value="same_ex">Same Exercise Only</option>
+          <option value="same_unit" selected>Same Chapter / Unit</option>
+          <option value="all_subject">All Chapters in Subject</option>
+        </select>
+        <input type="text" id="swap-search" oninput="renderSwapCandidates()" placeholder="Filter replacement questions..." class="flex-1 rounded-xl border border-slate-300 px-3 py-1.5 text-xs" />
+      </div>
+
+      <div id="swap-candidates-list" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== HHSS LOGO SVG (CREST) ====================
+    const DEFAULT_HHSS_LOGO_SVG = `
+      <svg viewBox="0 0 240 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full object-contain">
+        <g fill="#f59e0b">
+          <polygon points="120,10 122,16 128,16 123,20 125,26 120,22 115,26 117,20 112,16 118,16"/>
+          <polygon points="96,14 98,20 104,20 99,24 101,30 96,26 91,30 93,24 88,20 94,20"/>
+          <polygon points="144,14 146,20 152,20 147,24 149,30 144,26 139,30 141,24 136,20 142,20"/>
+          <polygon points="73,25 75,31 81,31 76,35 78,41 73,37 68,41 70,35 65,31 71,31"/>
+          <polygon points="167,25 169,31 175,31 170,35 172,41 167,37 162,41 164,35 159,31 165,31"/>
+          <polygon points="54,43 56,49 62,49 57,53 59,59 54,55 49,59 51,53 46,49 52,49"/>
+          <polygon points="186,43 188,49 194,49 189,53 191,59 186,55 181,59 183,53 178,49 184,49"/>
+          <polygon points="40,66 42,72 48,72 43,76 45,82 40,78 35,82 37,76 32,72 38,72"/>
+          <polygon points="200,66 202,72 208,72 203,76 205,82 200,78 195,82 197,76 192,72 198,72"/>
+          <polygon points="33,92 35,98 41,98 36,102 38,108 33,104 28,108 30,102 25,98 31,98"/>
+          <polygon points="207,92 209,98 215,98 210,102 212,108 207,104 202,108 204,102 199,98 205,98"/>
+        </g>
+        <path d="M120 40 L136 47 L120 54 L104 47 Z" fill="#f59e0b"/>
+        <circle cx="120" cy="58" r="8" fill="#f59e0b"/>
+        <path d="M84 65 Q108 65 120 82 Q132 65 156 65 Q134 76 120 115 Q106 76 84 65 Z" fill="#f59e0b"/>
+        <path d="M82 78 L94 83 L82 88 L70 83 Z" fill="#e11d48"/>
+        <circle cx="82" cy="92" r="6" fill="#e11d48"/>
+        <path d="M62 110 Q80 100 94 114 Q88 94 94 84 Q102 104 108 128 Q86 112 62 110 Z" fill="#e11d48"/>
+        <path d="M158 78 L170 83 L158 88 L146 83 Z" fill="#10b981"/>
+        <circle cx="158" cy="92" r="6" fill="#10b981"/>
+        <path d="M178 110 Q160 100 146 114 Q152 94 146 84 Q138 104 132 128 Q154 112 178 110 Z" fill="#10b981"/>
+        <path d="M52 132 Q88 132 120 156 Q84 140 46 144 Z" fill="#38bdf8"/>
+        <path d="M188 132 Q152 132 120 156 Q156 140 194 144 Z" fill="#38bdf8"/>
+        <path d="M44 150 Q86 144 120 166 Q82 152 38 162 Z" fill="#2563eb"/>
+        <path d="M196 150 Q154 144 120 166 Q158 152 202 162 Z" fill="#2563eb"/>
+        <path d="M36 168 Q84 156 120 176 Q80 164 32 180 Z" fill="#1e3a8a"/>
+        <path d="M204 168 Q156 156 120 176 Q160 164 208 180 Z" fill="#1e3a8a"/>
+      </svg>
+    `;
+
+    // ==================== STATE & SECURITY CONFIG ====================
+    let currentUser = { role: 'admin', cls: 'ALL', subject: 'ALL' };
+    let currentMedium = 'bilingual';
+    let customLogoDataUrl = null;
+    let QUESTION_BANK = [];
+    let selectedUnits = new Set();
+    let selectedExercises = new Set();
+    let bankActiveExPill = 'ALL';
+    let swapTarget = null;
+    let clientPublicIp = '';
+    let supabaseClient = null;
+
+    let SECURITY_CONFIG = {
+      sbUrl: '',
+      sbKey: '',
+      campusIpLock: false,
+      allowedIps: []
+    };
+
+    let ACTIVE_PAPER = {
+      setCode: 'SET A',
+      part1: [],
+      part2: [],
+      part3: [],
+      part4: []
+    };
+
+    const SYLLABUS_UNITS = {
+      '10_Mathematics': [
+        { id: '10_math_u1', name: 'Ch 1: Relations and Functions (உறவுகளும் சார்புகளும்)' },
+        { id: '10_math_u2', name: 'Ch 2: Numbers and Sequences (எண்களும் தொடர்வரிசைகளும்)' }
+      ],
+      '10_Science': [
+        { id: '10_sci_u1', name: 'Unit 1: Laws of Motion (இயக்க விதிகள்)' }
+      ],
+      '10_Social Science': [
+        { id: '10_soc_u1', name: 'History Unit 1: Outbreak of World War I' }
+      ],
+      '10_Tamil': [
+        { id: '10_tam_u1', name: 'இயல் 1: அன்னை மொழியே' }
+      ],
+      '10_English': [
+        { id: '10_eng_u1', name: 'Unit 1: His First Flight' }
+      ],
+      '12_Mathematics': [
+        { id: '12_math_u1', name: 'Ch 1: Applications of Matrices and Determinants' }
+      ],
+      '12_Physics': [
+        { id: '12_phy_u1', name: 'Unit 1: Electrostatics (நிலைமின்னியல்)' }
+      ],
+      '12_Chemistry': [
+        { id: '12_che_u1', name: 'Unit 1: Metallurgy (உலோகவியல்)' }
+      ],
+      '12_Biology': [
+        { id: '12_bio_u1', name: 'Unit 1: Reproduction in Organisms' }
+      ],
+      '12_Computer Science': [
+        { id: '12_cs_u1', name: 'Ch 1: Function (செயற்கூறு)' }
+      ],
+      '12_Commerce': [
+        { id: '12_com_u1', name: 'Ch 1: Principles of Management' }
+      ],
+      '12_Accountancy': [
+        { id: '12_acc_u1', name: 'Unit 1: Accounts from Incomplete Records' }
+      ],
+      '12_Economics': [
+        { id: '12_eco_u1', name: 'Ch 1: Introduction to Macro Economics' }
+      ]
+    };
+
+    // ==================== SECURITY & CLOUD INITIALIZATION ====================
+    function loadSecurityConfig() {
+      try {
+        const raw = localStorage.getItem('hhss_security_cfg_v1');
+        if (raw) {
+          SECURITY_CONFIG = { ...SECURITY_CONFIG, ...JSON.parse(raw) };
+        }
+      } catch (e) {}
+      initSupabaseClient();
+    }
+
+    function initSupabaseClient() {
+      if (SECURITY_CONFIG.sbUrl && SECURITY_CONFIG.sbKey && window.supabase) {
+        try {
+          supabaseClient = window.supabase.createClient(SECURITY_CONFIG.sbUrl, SECURITY_CONFIG.sbKey);
+          document.getElementById('auth-mode-label').textContent = 'Supabase Cloud Secured';
+          document.getElementById('cloud-login-fields').classList.remove('hidden');
+          document.getElementById('local-login-fields').classList.add('hidden');
+          return;
+        } catch (e) {}
+      }
+      supabaseClient = null;
+      document.getElementById('auth-mode-label').textContent = 'Local Campus Mode';
+      document.getElementById('cloud-login-fields').classList.add('hidden');
+      document.getElementById('local-login-fields').classList.remove('hidden');
+    }
+
+    async function detectClientIp() {
+      try {
+        const res = await fetch('https://api.ipify.org?format=json');
+        const data = await res.json();
+        clientPublicIp = data.ip || '';
+      } catch (e) {
+        clientPublicIp = 'Unavailable (Offline)';
+      }
+      const badge = document.getElementById('detected-ip-badge');
+      const secIp = document.getElementById('sec-current-ip');
+      if (badge) badge.textContent = `IP: ${clientPublicIp}`;
+      if (secIp) secIp.textContent = `IP: ${clientPublicIp}`;
+    }
+
+    function verifyCampusIpForStaff() {
+      if (!SECURITY_CONFIG.campusIpLock) return true;
+      if (!SECURITY_CONFIG.allowedIps || SECURITY_CONFIG.allowedIps.length === 0) return true;
+      return SECURITY_CONFIG.allowedIps.includes(clientPublicIp);
+    }
+
+    function openSecurityModal() {
+      if (currentUser.role !== 'admin') {
+        showToast('Only Director (Admin) can access Security & Cloud settings.');
+        return;
+      }
+      document.getElementById('sec-campus-lock').checked = !!SECURITY_CONFIG.campusIpLock;
+      document.getElementById('sec-allowed-ips').value = (SECURITY_CONFIG.allowedIps || []).join(', ');
+      document.getElementById('sec-sb-url').value = SECURITY_CONFIG.sbUrl || '';
+      document.getElementById('sec-sb-key').value = SECURITY_CONFIG.sbKey || '';
+      document.getElementById('security-modal').classList.remove('hidden');
+    }
+
+    function closeSecurityModal() {
+      document.getElementById('security-modal').classList.add('hidden');
+    }
+
+    function addCurrentIpToWhitelist() {
+      if (!clientPublicIp || clientPublicIp.startsWith('Unavailable')) {
+        showToast('Connect to school internet first to detect public IP.');
+        return;
+      }
+      const inp = document.getElementById('sec-allowed-ips');
+      const existing = inp.value.split(',').map(s => s.trim()).filter(Boolean);
+      if (!existing.includes(clientPublicIp)) existing.push(clientPublicIp);
+      inp.value = existing.join(', ');
+      document.getElementById('sec-campus-lock').checked = true;
+      showToast(`Added ${clientPublicIp} as Approved School Campus IP`);
+    }
+
+    async function saveSecuritySettings() {
+      SECURITY_CONFIG.campusIpLock = document.getElementById('sec-campus-lock').checked;
+      SECURITY_CONFIG.allowedIps = document.getElementById('sec-allowed-ips').value
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean);
+      SECURITY_CONFIG.sbUrl = document.getElementById('sec-sb-url').value.trim();
+      SECURITY_CONFIG.sbKey = document.getElementById('sec-sb-key').value.trim();
+
+      localStorage.setItem('hhss_security_cfg_v1', JSON.stringify(SECURITY_CONFIG));
+      initSupabaseClient();
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from('school_security').upsert({
+            id: 1,
+            campus_ip_lock: SECURITY_CONFIG.campusIpLock,
+            allowed_ips: SECURITY_CONFIG.allowedIps
+          });
+        } catch (e) {}
+      }
+
+      closeSecurityModal();
+      showToast('Security & Cloud settings saved!');
+    }
+
+    async function pushLocalBankToSupabase() {
+      if (!supabaseClient) {
+        showToast('Enter Supabase URL & Key first, then click Save.');
+        return;
+      }
+      const rows = QUESTION_BANK.map(q => ({
+        id: q.id,
+        cls: q.cls,
+        subject: q.subject,
+        unit: q.unit,
+        ex: q.ex,
+        source: q.source,
+        marks: q.marks,
+        ta: q.ta,
+        en: q.en,
+        options_ta: q.optionsTa,
+        options_en: q.optionsEn,
+        ans: q.ans
+      }));
+      const { error } = await supabaseClient.from('questions').upsert(rows);
+      if (error) {
+        showToast('Cloud upload error: ' + error.message);
+      } else {
+        showToast(`Synced ${rows.length} questions to Supabase Cloud!`);
+      }
+    }
+
+    async function pullSupabaseToLocalBank() {
+      if (!supabaseClient) {
+        showToast('Supabase is not connected.');
+        return;
+      }
+      const { data, error } = await supabaseClient.from('questions').select('*');
+      if (error) {
+        showToast('Cloud fetch error: ' + error.message);
+        return;
+      }
+      if (data && data.length > 0) {
+        QUESTION_BANK = data.map(r => ({
+          id: r.id,
+          cls: r.cls,
+          subject: r.subject,
+          unit: r.unit,
+          ex: r.ex,
+          source: normalizeSource(r.source, r.en || r.ta),
+          marks: Number(r.marks) || 2,
+          ta: cleanText(r.ta),
+          en: cleanText(r.en),
+          optionsTa: r.options_ta || null,
+          optionsEn: r.options_en || null,
+          ans: r.ans || ''
+        }));
+        saveBank();
+        onClassOrSubjectChange();
+        showToast(`Loaded ${QUESTION_BANK.length} questions from Cloud!`);
+      } else {
+        showToast('Cloud table is currently empty.');
+      }
+    }
+
+    // ==================== HELPERS ====================
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
+    }
+
+    function cleanText(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/^\[(Creative|உயர்சிந்தனை|HOTS)\]\s*/i, '')
+        .trim();
+    }
+
+    function normalizeSource(src, textHint = '') {
+      const s = String(src || '').toLowerCase().trim();
+      const hint = String(textHint || '');
+      if (/^(example|எடுத்துக்காட்டு)\s*\d+/i.test(hint)) return 'bookback';
+      if (s === 'bookback' || s === 'bb' || s === 'example') return 'bookback';
+      return 'interior';
+    }
+
+    function getLogoHtml(sizeClass = 'w-14 h-14') {
+      if (customLogoDataUrl) {
+        return `<img src="${customLogoDataUrl}" alt="School Logo" class="${sizeClass} object-contain" />`;
+      }
+      return `<div class="${sizeClass}">${DEFAULT_HHSS_LOGO_SVG}</div>`;
+    }
+
+    // ==================== INITIAL QUESTION BANK ====================
+    function buildInitialBank() {
+      const items = [];
+      let seq = 1;
+      const pushQ = (q) => {
+        const cleanedTa = cleanText(q.ta);
+        const cleanedEn = cleanText(q.en);
+        items.push({
+          id: 'Q_' + (seq++),
+          cls: q.cls || '10',
+          subject: q.subject || 'Mathematics',
+          unit: q.unit || '10_math_u1',
+          ex: q.ex || 'Ex 1.1',
+          source: normalizeSource(q.source, cleanedEn || cleanedTa),
+          marks: Number(q.marks) || 2,
+          ta: cleanedTa,
+          en: cleanedEn,
+          optionsTa: q.optionsTa || null,
+          optionsEn: q.optionsEn || null,
+          ans: q.ans || ''
+        });
+      };
+
+      const ex16Mcqs = [
+        { ta: 'n(A × B) = 6 மற்றும் A = {1, 3} எனில், n(B) ஆனது', en: 'If n(A × B) = 6 and A = {1, 3} then n(B) is', optionsTa: ['1', '2', '3', '6'], optionsEn: ['1', '2', '3', '6'], ans: '(c) / (இ) 3' },
+        { ta: 'A = {a, b, p}, B = {2, 3}, C = {p, q, r, s} எனில், n[(A ∪ C) × B] ஆனது', en: 'A = {a, b, p}, B = {2, 3}, C = {p, q, r, s} then n[(A ∪ C) × B] is', optionsTa: ['8', '20', '12', '16'], optionsEn: ['8', '20', '12', '16'], ans: '(c) / (இ) 12' },
+        { ta: 'A = {1, 2}, B = {1, 2, 3, 4}, C = {5, 6} மற்றும் D = {5, 6, 7, 8} எனில் கீழே கொடுக்கப்பட்டவைகளில் எது சரியான கூற்று?', en: 'If A = {1, 2}, B = {1, 2, 3, 4}, C = {5, 6} and D = {5, 6, 7, 8} then state which of the following statement is true.', optionsTa: ['(A × C) ⊂ (B × D)', '(B × D) ⊂ (A × C)', '(A × B) ⊂ (A × D)', '(D × A) ⊂ (B × A)'], optionsEn: ['(A × C) ⊂ (B × D)', '(B × D) ⊂ (A × C)', '(A × B) ⊂ (A × D)', '(D × A) ⊂ (B × A)'], ans: '(a) / (அ) (A × C) ⊂ (B × D)' },
+        { ta: 'A = {1, 2, 3, 4, 5}-லிருந்து B என்ற கணத்திற்கு 1024 உறவுகள் உள்ளது எனில் B-ல் உள்ள உறுப்புகளின் எண்ணிக்கை', en: 'If there are 1024 relations from a set A = {1, 2, 3, 4, 5} to a set B, then the number of elements in B is', optionsTa: ['3', '2', '4', '8'], optionsEn: ['3', '2', '4', '8'], ans: '(b) / (ஆ) 2' },
+        { ta: 'R = {(x, x²) | x ஆனது 13-ஐ விடக் குறைவான பகா எண்கள்} என்ற உறவின் வீச்சகமானது', en: 'The range of the relation R = {(x, x²) | x is a prime number less than 13} is', optionsTa: ['{2, 3, 5, 7}', '{2, 3, 5, 7, 11}', '{4, 9, 25, 49, 121}', '{1, 4, 9, 25, 49, 121}'], optionsEn: ['{2, 3, 5, 7}', '{2, 3, 5, 7, 11}', '{4, 9, 25, 49, 121}', '{1, 4, 9, 25, 49, 121}'], ans: '(c) / (இ) {4, 9, 25, 49, 121}' },
+        { ta: '(a + 2, 4) மற்றும் (5, 2a + b) ஆகிய வரிசைச் சோடிகள் சமம் எனில், (a, b) என்பது', en: 'If the ordered pairs (a + 2, 4) and (5, 2a + b) are equal then (a, b) is', optionsTa: ['(2, -2)', '(5, 1)', '(2, 3)', '(3, -2)'], optionsEn: ['(2, -2)', '(5, 1)', '(2, 3)', '(3, -2)'], ans: '(d) / (ஈ) (3, -2)' },
+        { ta: 'n(A) = m மற்றும் n(B) = n என்க. A-லிருந்து B-க்கு வரையறுக்கப்பட்ட வெற்று கணமில்லாத உறவுகளின் மொத்த எண்ணிக்கை', en: 'Let n(A) = m and n(B) = n then the total number of non-empty relations that can be defined from A to B is', optionsTa: ['mⁿ', 'nᵐ', '2ᵐⁿ - 1', '2ᵐⁿ'], optionsEn: ['mⁿ', 'nᵐ', '2ᵐⁿ - 1', '2ᵐⁿ'], ans: '(c) / (இ) 2ᵐⁿ - 1' },
+        { ta: '{(a, 8), (6, b)} ஆனது ஒரு சமனிச் சார்பு எனில், a மற்றும் b மதிப்புகளாவன முறையே', en: 'If {(a, 8), (6, b)} represents an identity function, then the value of a and b are respectively', optionsTa: ['(8, 6)', '(8, 8)', '(6, 8)', '(6, 6)'], optionsEn: ['(8, 6)', '(8, 8)', '(6, 8)', '(6, 6)'], ans: '(a) / (அ) (8, 6)' },
+        { ta: 'A = {1, 2, 3, 4} மற்றும் B = {4, 8, 9, 10} என்க. சார்பு f : A → B ஆனது f = {(1, 4), (2, 8), (3, 9), (4, 10)} எனக் கொடுக்கப்பட்டால் f-என்பது', en: 'Let A = {1, 2, 3, 4} and B = {4, 8, 9, 10}. A function f : A → B given by f = {(1, 4), (2, 8), (3, 9), (4, 10)} is a', optionsTa: ['பலவற்றிலிருந்து ஒன்றுக்கான சார்பு', 'சமனிச் சார்பு', 'ஒன்றுக்கொன்றான சார்பு', 'உட்சார்பு'], optionsEn: ['Many-one function', 'Identity function', 'One-to-one function', 'Into function'], ans: '(c) / (இ) One-to-one function / ஒன்றுக்கொன்றான சார்பு' },
+        { ta: 'f(x) = 2x² மற்றும் g(x) = 1/(3x) எனில் f ∘ g ஆனது', en: 'If f(x) = 2x² and g(x) = 1/(3x), then f ∘ g is', optionsTa: ['3/(2x²)', '2/(3x²)', '2/(9x²)', '1/(6x²)'], optionsEn: ['3/(2x²)', '2/(3x²)', '2/(9x²)', '1/(6x²)'], ans: '(c) / (இ) 2/(9x²)' },
+        { ta: 'f : A → B ஆனது இருபுறச் சார்பு மற்றும் n(B) = 7 எனில் n(A) ஆனது', en: 'If f : A → B is a bijective function and if n(B) = 7, then n(A) is equal to', optionsTa: ['7', '49', '1', '14'], optionsEn: ['7', '49', '1', '14'], ans: '(a) / (அ) 7' },
+        { ta: 'f மற்றும் g என்ற இரண்டு சார்புகளும் f = {(0, 1), (2, 0), (3, -4), (4, 2), (5, 7)}, g = {(0, 2), (1, 0), (2, 4), (-4, 2), (7, 0)} எனக் கொடுக்கப்பட்டால் f ∘ g-ன் வீச்சகமானது', en: 'Let f and g be two functions given by f = {(0, 1), (2, 0), (3, -4), (4, 2), (5, 7)}, g = {(0, 2), (1, 0), (2, 4), (-4, 2), (7, 0)} then the range of f ∘ g is', optionsTa: ['{0, 2, 3, 4, 5}', '{-4, 1, 0, 2, 7}', '{1, 2, 3, 4, 5}', '{0, 1, 2}'], optionsEn: ['{0, 2, 3, 4, 5}', '{-4, 1, 0, 2, 7}', '{1, 2, 3, 4, 5}', '{0, 1, 2}'], ans: '(d) / (ஈ) {0, 1, 2}' },
+        { ta: 'f(x) = √(1 + x²) எனில்', en: 'If f(x) = √(1 + x²) then', optionsTa: ['f(xy) = f(x).f(y)', 'f(xy) ≥ f(x).f(y)', 'f(xy) ≤ f(x).f(y)', 'இவற்றில் ஒன்றுமில்லை'], optionsEn: ['f(xy) = f(x).f(y)', 'f(xy) ≥ f(x).f(y)', 'f(xy) ≤ f(x).f(y)', 'None of these'], ans: '(c) / (இ) f(xy) ≤ f(x).f(y)' },
+        { ta: 'g = {(1, 1), (2, 3), (3, 5), (4, 7)} என்ற சார்பானது g(x) = αx + β எனக் கொடுக்கப்பட்டால் α மற்றும் β-வின் மதிப்பானது', en: 'If g = {(1, 1), (2, 3), (3, 5), (4, 7)} is a function given by g(x) = αx + β then the values of α and β are', optionsTa: ['(-1, 2)', '(2, -1)', '(-1, -2)', '(1, 2)'], optionsEn: ['(-1, 2)', '(2, -1)', '(-1, -2)', '(1, 2)'], ans: '(b) / (ஆ) (2, -1)' },
+        { ta: 'f(x) = (x + 1)³ - (x - 1)³ குறிப்பிடும் சார்பானது', en: 'f(x) = (x + 1)³ - (x - 1)³ represents a function which is', optionsTa: ['நேரிய சார்பு', 'ஒரு கனச் சார்பு', 'தலைகீழ்ச் சார்பு', 'இருபடிச் சார்பு'], optionsEn: ['linear', 'cubic', 'reciprocal', 'quadratic'], ans: '(d) / (ஈ) quadratic / இருபடிச் சார்பு' }
+      ];
+      ex16Mcqs.forEach(m => pushQ({ ex: 'Ex 1.6 (MCQ)', source: 'bookback', marks: 1, ...m }));
+
+      const workedExamples = [
+        { ex: 'Ex 1.1', marks: 2, en: 'Example 1.1: If A = {1, 3, 5} and B = {2, 3} then (i) find A × B and B × A. (ii) Is A × B = B × A? If not why?', ta: 'எடுத்துக்காட்டு 1.1: A = {1, 3, 5}, B = {2, 3} எனில் (i) A × B மற்றும் B × A-ஐக் காண்க. (ii) A × B = B × A ஆகுமா? இல்லையெனில் ஏன்?', ans: 'A×B={(1,2),(1,3),(3,2),(3,3),(5,2),(5,3)}; No' },
+        { ex: 'Ex 1.1', marks: 2, en: 'Example 1.2: If A × B = {(3, 2), (3, 4), (5, 2), (5, 4)} then find A and B.', ta: 'எடுத்துக்காட்டு 1.2: A × B = {(3, 2), (3, 4), (5, 2), (5, 4)} எனில் A மற்றும் B-ஐக் காண்க.', ans: 'A = {3, 5}, B = {2, 4}' },
+        { ex: 'Ex 1.1', marks: 5, en: 'Example 1.3: Let A = {x ∈ N | 1 < x < 4}, B = {x ∈ W | 0 ≤ x < 2} and C = {x ∈ N | x < 3}. Verify that A × (B ∪ C) = (A × B) ∪ (A × C).', ta: 'எடுத்துக்காட்டு 1.3: A = {x ∈ N | 1 < x < 4}, B = {x ∈ W | 0 ≤ x < 2} மற்றும் C = {x ∈ N | x < 3} எனில் A × (B ∪ C) = (A × B) ∪ (A × C) என்பதைச் சரிபார்க்க.', ans: 'Verified' },
+        { ex: 'Ex 1.2', marks: 2, en: 'Example 1.4: Let A = {3, 4, 7, 8} and B = {1, 7, 10}. Which of the following sets are relations from A to B? (i) R1 = {(3, 7), (4, 7), (7, 10), (8, 1)} (ii) R2 = {(3, 1), (4, 12)}', ta: 'எடுத்துக்காட்டு 1.4: A = {3, 4, 7, 8} மற்றும் B = {1, 7, 10} எனில் கீழ்க்கண்ட கணங்களில் எவை A-லிருந்து B-க்கான உறவாகும்? (i) R1 = {(3, 7), (4, 7), (7, 10), (8, 1)} (ii) R2 = {(3, 1), (4, 12)}', ans: '(i) Yes, (ii) No' },
+        { ex: 'Ex 1.3', marks: 2, en: 'Example 1.6: Let X = {1, 2, 3, 4} and Y = {2, 4, 6, 8, 10} and R = {(1, 2), (2, 4), (3, 6), (4, 8)}. Show that R is a function and find its domain, co-domain and range.', ta: 'எடுத்துக்காட்டு 1.6: X = {1, 2, 3, 4}, Y = {2, 4, 6, 8, 10} மற்றும் R = {(1, 2), (2, 4), (3, 6), (4, 8)} எனில் R ஒரு சார்பு எனக் காட்டுக. மேலும் அதன் மதிப்பகம், துணை மதிப்பகம் மற்றும் வீச்சகத்தைக் காண்க.', ans: 'Domain={1,2,3,4}, Range={2,4,6,8}' },
+        { ex: 'Ex 1.3', marks: 5, en: 'Example 1.8: If X = {-5, 1, 3, 4} and Y = {a, b, c}, then which of the following relations are functions from X to Y? (i) R1 = {(-5, a), (1, a), (3, b)} (ii) R2 = {(-5, b), (1, b), (3, a), (4, c)}', ta: 'எடுத்துக்காட்டு 1.8: X = {-5, 1, 3, 4} மற்றும் Y = {a, b, c} எனில் X-லிருந்து Y-க்கு பின்வரும் உறவுகளில் எவை சார்பாகும்?', ans: 'R2 is a function' },
+        { ex: 'Ex 1.4', marks: 5, en: 'Example 1.11: Let A = {1, 2, 3, 4} and B = {2, 5, 8, 11, 14} be two sets. Let f : A → B be a function given by f(x) = 3x - 1. Represent this function (i) by arrow diagram (ii) in a table form (iii) as a set of ordered pairs (iv) in a graphical form.', ta: 'எடுத்துக்காட்டு 1.11: A = {1, 2, 3, 4} மற்றும் B = {2, 5, 8, 11, 14} என்க. f : A → B எனும் சார்பு f(x) = 3x - 1 எனக் கொடுக்கப்பட்டுள்ளது. இச்சார்பினை (i) அம்புக்குறி படம் (ii) அட்டவணை (iii) வரிசைச் சோடிகளின் கணம் (iv) வரைபடம் ஆகியவற்றால் குறிக்க.', ans: 'f={(1,2),(2,5),(3,8),(4,11)}' },
+        { ex: 'Ex 1.4', marks: 5, en: 'Example 1.18: If the function f : R → R is defined by f(x) = { 2x + 7, x < -2; x² - 2, -2 ≤ x < 3; 3x - 2, x ≥ 3 }, then find the values of (i) f(4) (ii) f(-2) (iii) f(4) + 2f(1) (iv) [f(1) - 3f(4)] / f(-3).', ta: 'எடுத்துக்காட்டு 1.18: f : R → R என்ற சார்பு f(x) = { 2x + 7, x < -2; x² - 2, -2 ≤ x < 3; 3x - 2, x ≥ 3 } என வரையறுக்கப்பட்டால் (i) f(4) (ii) f(-2) (iii) f(4) + 2f(1) (iv) [f(1) - 3f(4)] / f(-3) ஆகியவற்றின் மதிப்புகளைக் காண்க.', ans: '(i) 10 (ii) 2 (iii) 8 (iv) -31' },
+        { ex: 'Ex 1.5', marks: 2, en: 'Example 1.20: Find f ∘ g and g ∘ f when f(x) = 2x + 1 and g(x) = x² - 2.', ta: 'எடுத்துக்காட்டு 1.20: f(x) = 2x + 1 மற்றும் g(x) = x² - 2 எனில் f ∘ g மற்றும் g ∘ f-ஐக் காண்க.', ans: 'f∘g = 2x² - 3; g∘f = 4x² + 4x - 1' },
+        { ex: 'Ex 1.5', marks: 5, en: 'Example 1.23: If f(x) = 2x + 3, g(x) = 1 - 2x and h(x) = 3x. Prove that f ∘ (g ∘ h) = (f ∘ g) ∘ h.', ta: 'எடுத்துக்காட்டு 1.23: f(x) = 2x + 3, g(x) = 1 - 2x மற்றும் h(x) = 3x எனில் f ∘ (g ∘ h) = (f ∘ g) ∘ h என நிறுவுக.', ans: 'Both equal 5 - 12x' },
+        { ex: 'Ex 1.5', marks: 5, en: 'Example 1.24: Find x if gff(x) = fgg(x), given f(x) = 3x + 1 and g(x) = x + 3.', ta: 'எடுத்துக்காட்டு 1.24: f(x) = 3x + 1 மற்றும் g(x) = x + 3 எனில் gff(x) = fgg(x) எனில் x-ஐக் காண்க.', ans: 'x = 2' }
+      ];
+      workedExamples.forEach(q => pushQ({ ...q, source: 'bookback' }));
+
+      const bbExercises = [
+        { ex: 'Ex 1.1', marks: 2, en: 'Find A × B, A × A and B × A for A = {2, -2, 3} and B = {1, -4}.', ta: 'A = {2, -2, 3} மற்றும் B = {1, -4} எனில் A × B, A × A மற்றும் B × A ஆகியவற்றைக் காண்க.', ans: 'A×B={(2,1),(2,-4),(-2,1),(-2,-4),(3,1),(3,-4)}' },
+        { ex: 'Ex 1.1', marks: 2, en: 'Let A = {1, 2, 3} and B = {x | x is a prime number less than 10}. Find A × B and B × A.', ta: 'A = {1, 2, 3} மற்றும் B = {x | x என்பது 10-ஐ விடச் சிறிய பகா எண்} எனில் A × B மற்றும் B × A ஆகியவற்றைக் காண்க.', ans: 'B={2,3,5,7}' },
+        { ex: 'Ex 1.1', marks: 2, en: 'If B × A = {(-2, 3), (-2, 4), (0, 3), (0, 4), (3, 3), (3, 4)} find A and B.', ta: 'B × A = {(-2, 3), (-2, 4), (0, 3), (0, 4), (3, 3), (3, 4)} எனில் A மற்றும் B ஆகியவற்றைக் காண்க.', ans: 'A = {3, 4}, B = {-2, 0, 3}' },
+        { ex: 'Ex 1.1', marks: 5, en: 'If A = {5, 6}, B = {4, 5, 6}, C = {5, 6, 7}, Show that A × A = (B × B) ∩ (C × C).', ta: 'A = {5, 6}, B = {4, 5, 6}, C = {5, 6, 7} எனில் A × A = (B × B) ∩ (C × C) எனக் காட்டுக.', ans: 'Verified' },
+        { ex: 'Ex 1.1', marks: 5, en: 'Given A = {1, 2, 3}, B = {2, 3, 5}, C = {3, 4} and D = {1, 3, 5}, check if (A ∩ C) × (B ∩ D) = (A × B) ∩ (C × D) is true?', ta: 'A = {1, 2, 3}, B = {2, 3, 5}, C = {3, 4} மற்றும் D = {1, 3, 5} எனில் (A ∩ C) × (B ∩ D) = (A × B) ∩ (C × D) என்பது உண்மையா எனச் சோதிக்கவும்.', ans: 'True; both equal {(3,3)}' },
+        { ex: 'Ex 1.1', marks: 5, en: 'Let A = {x ∈ W | x < 2}, B = {x ∈ N | 1 < x ≤ 4} and C = {3, 5}. Verify that A × (B ∪ C) = (A × B) ∪ (A × C).', ta: 'A = {x ∈ W | x < 2}, B = {x ∈ N | 1 < x ≤ 4} மற்றும் C = {3, 5} எனில் A × (B ∪ C) = (A × B) ∪ (A × C) என்பதைச் சரிபார்க்க.', ans: 'Verified' },
+        { ex: 'Ex 1.1', marks: 5, en: 'Let A = The set of all natural numbers less than 8, B = The set of all prime numbers less than 8, C = The set of even prime number. Verify that (A ∩ B) × C = (A × C) ∩ (B × C).', ta: 'A = 8-ஐ விடக் குறைவான இயல் எண்களின் கணம், B = 8-ஐ விடக் குறைவான பகா எண்களின் கணம், C = இரட்டைப்படை பகா எண்களின் கணம் எனில் (A ∩ B) × C = (A × C) ∩ (B × C) என்பதைச் சரிபார்க்க.', ans: 'Verified' },
+        { ex: 'Ex 1.2', marks: 2, en: 'Let A = {1, 2, 3, 7} and B = {3, 0, -1, 7}, which of the following are relation from A to B? (i) R1 = {(2, 1), (7, 1)} (ii) R2 = {(-1, 1)} (iii) R3 = {(2, -1), (7, 7), (1, 3)}', ta: 'A = {1, 2, 3, 7} மற்றும் B = {3, 0, -1, 7} எனில் பின்வருவனவற்றில் எவை A-லிருந்து B-க்கான உறவுகளாகும்? (i) R1 = {(2, 1), (7, 1)} (ii) R2 = {(-1, 1)} (iii) R3 = {(2, -1), (7, 7), (1, 3)}', ans: 'R3 is a relation' },
+        { ex: 'Ex 1.2', marks: 2, en: 'Let A = {1, 2, 3, 4, ..., 45} and R be the relation defined as "is square of a number" on A. Write R as a subset of A × A. Also, find the domain and range of R.', ta: 'A = {1, 2, 3, 4, ..., 45} மற்றும் R என்ற உறவு "A-ன் மீது, ஓர் எண்ணின் வர்க்கம்" என வரையறுக்கப்பட்டால் R-ஐ A × A-ன் உட்கணமாக எழுதுக. மேலும் R-க்கான மதிப்பகத்தையும் வீச்சகத்தையும் காண்க.', ans: 'R={(1,1),(2,4),(3,9),(4,16),(5,25),(6,36)}' },
+        { ex: 'Ex 1.2', marks: 2, en: 'A Relation R is given by the set {(x, y) | y = x + 3, x ∈ {0, 1, 2, 3, 4, 5}}. Determine its domain and range.', ta: 'R என்ற உறவு {(x, y) | y = x + 3, x ∈ {0, 1, 2, 3, 4, 5}} எனக் கொடுக்கப்பட்டுள்ளது. இதன் மதிப்பகத்தையும் வீச்சகத்தையும் கண்டறிக.', ans: 'Domain={0,1,2,3,4,5}, Range={3,4,5,6,7,8}' },
+        { ex: 'Ex 1.2', marks: 5, en: 'Represent each of the given relations by (a) an arrow diagram, (b) a graph and (c) a set in roster form, wherever possible: {(x, y) | x = 2y, x ∈ {2, 3, 4, 5}, y ∈ {1, 2, 3, 4}}.', ta: 'கொடுக்கப்பட்ட உறவுகள் ஒவ்வொன்றையும் (அ) அம்புக்குறி படம் (ஆ) வரைபடம் (இ) பட்டியல் முறையில் குறிக்க: {(x, y) | x = 2y, x ∈ {2, 3, 4, 5}, y ∈ {1, 2, 3, 4}}.', ans: '{(2,1),(4,2)}' },
+        { ex: 'Ex 1.3', marks: 2, en: 'Let f = {(x, y) | x, y ∈ N and y = 2x} be a relation on N. Find the domain, co-domain and range. Is this relation a function?', ta: 'f = {(x, y) | x, y ∈ N மற்றும் y = 2x} ஆனது N-ன் மீதான ஓர் உறவு என்க. மதிப்பகம், துணை மதிப்பகம் மற்றும் வீச்சகத்தைக் காண்க. இந்த உறவு சார்பாகுமா?', ans: 'Yes, it is a function' },
+        { ex: 'Ex 1.3', marks: 2, en: 'Let X = {3, 4, 6, 8}. Determine whether the relation R = {(x, f(x)) | x ∈ X, f(x) = x² + 1} is a function from X to N?', ta: 'X = {3, 4, 6, 8} என்க. R = {(x, f(x)) | x ∈ X, f(x) = x² + 1} என்ற உறவானது X-லிருந்து N-க்கு ஒரு சார்பாகுமா?', ans: 'Yes, R={(3,10),(4,17),(6,37),(8,65)}' },
+        { ex: 'Ex 1.3', marks: 5, en: 'Given the function f : x → x² - 5x + 6, evaluate (i) f(-1) (ii) f(2a) (iii) f(2) (iv) f(x - 1).', ta: 'f : x → x² - 5x + 6 எனில் (i) f(-1) (ii) f(2a) (iii) f(2) (iv) f(x - 1) ஆகியவற்றை மதிப்பிடுக.', ans: '(i) 12 (ii) 4a²-10a+6 (iii) 0 (iv) x²-7x+12' },
+        { ex: 'Ex 1.3', marks: 5, en: 'A function f is defined by f(x) = 2x - 3 (i) find [f(0) + f(1)] / 2 (ii) find x such that f(x) = 0 (iii) find x such that f(x) = x (iv) find x such that f(x) = f(1 - x).', ta: 'f(x) = 2x - 3 என வரையறுக்கப்பட்டால் (i) [f(0) + f(1)] / 2 காண்க (ii) f(x) = 0 எனில் x காண்க (iii) f(x) = x எனில் x காண்க (iv) f(x) = f(1 - x) எனில் x காண்க.', ans: '(i) -2 (ii) 3/2 (iii) 3 (iv) 1/2' },
+        { ex: 'Ex 1.4', marks: 2, en: 'Let A = {1, 2, 3, 4} and B = N. Let f : A → B be defined by f(x) = x³ then, (i) find the range of f (ii) identify the type of function.', ta: 'A = {1, 2, 3, 4} மற்றும் B = N என்க. மேலும் f : A → B ஆனது f(x) = x³ என வரையறுக்கப்படுகிறது எனில் (i) f-ன் வீச்சகத்தைக் காண்க (ii) எவ்வகைச் சார்பு எனக் காண்க.', ans: 'Range={1,8,27,64}; One-to-one & Into' },
+        { ex: 'Ex 1.4', marks: 5, en: 'Let f : A → B be a function defined by f(x) = x/2 - 1, where A = {2, 4, 6, 10, 12}, B = {0, 1, 2, 4, 5, 9}. Represent f by (i) set of ordered pairs (ii) a table (iii) an arrow diagram (iv) a graph.', ta: 'f : A → B என்ற சார்பானது f(x) = x/2 - 1 என வரையறுக்கப்படுகிறது. இங்கு A = {2, 4, 6, 10, 12}, B = {0, 1, 2, 4, 5, 9} ஆகும். சார்பு f-ஐ (i) வரிசைச் சோடிகளின் கணம் (ii) அட்டவணை (iii) அம்புக்குறி படம் (iv) வரைபடம் ஆகியவற்றால் குறிக்க.', ans: 'f={(2,0),(4,1),(6,2),(10,4),(12,5)}' },
+        { ex: 'Ex 1.4', marks: 5, en: 'A function f : [-5, 9] → R is defined as follows: f(x) = { 6x + 1, -5 ≤ x < 2; 5x² - 1, 2 ≤ x < 6; 3x - 4, 6 ≤ x ≤ 9 }. Find (i) f(-3) + f(2) (ii) f(7) - f(1) (iii) 2f(4) + f(8) (iv) [2f(-2) - f(6)] / [f(4) + f(-2)].', ta: 'f : [-5, 9] → R என்ற சார்பானது f(x) = { 6x + 1, -5 ≤ x < 2; 5x² - 1, 2 ≤ x < 6; 3x - 4, 6 ≤ x ≤ 9 } என வரையறுக்கப்படுகிறது எனில் (i) f(-3) + f(2) (ii) f(7) - f(1) (iii) 2f(4) + f(8) (iv) [2f(-2) - f(6)] / [f(4) + f(-2)] காண்க.', ans: '(i) 2 (ii) 10 (iii) 178 (iv) -36/68' },
+        { ex: 'Ex 1.5', marks: 2, en: 'Using the functions f and g given below, find f ∘ g and g ∘ f. Check whether f ∘ g = g ∘ f: f(x) = x - 6, g(x) = x².', ta: 'கீழே கொடுக்கப்பட்டுள்ள f மற்றும் g எனும் சார்புகளைப் பயன்படுத்தி f ∘ g மற்றும் g ∘ f-ஐக் காண்க. f ∘ g = g ∘ f என்பது சரியா எனச் சோதிக்க: f(x) = x - 6, g(x) = x².', ans: 'f∘g = x² - 6; g∘f = (x - 6)²; Not equal' },
+        { ex: 'Ex 1.5', marks: 2, en: 'Find the value of k, such that f ∘ g = g ∘ f: f(x) = 3x + 2, g(x) = 6x - k.', ta: 'f ∘ g = g ∘ f எனில் k-ன் மதிப்பைக் காண்க: f(x) = 3x + 2, g(x) = 6x - k.', ans: 'k = 10/3' },
+        { ex: 'Ex 1.5', marks: 5, en: 'Consider the functions f(x), g(x), h(x) as given below. Show that (f ∘ g) ∘ h = f ∘ (g ∘ h): f(x) = x - 1, g(x) = 3x + 1 and h(x) = x².', ta: 'கொடுக்கப்பட்ட f(x), g(x), h(x) ஆகியவற்றைக் கொண்டு (f ∘ g) ∘ h = f ∘ (g ∘ h) எனக் காட்டுக: f(x) = x - 1, g(x) = 3x + 1 மற்றும் h(x) = x².', ans: 'Both equal 3x²' },
+        { ex: 'Ex 1.5', marks: 5, en: 'Consider the functions f(x), g(x), h(x) as given below. Show that (f ∘ g) ∘ h = f ∘ (g ∘ h): f(x) = x - 4, g(x) = x² and h(x) = 3x - 5.', ta: 'கொடுக்கப்பட்ட f(x), g(x), h(x) ஆகியவற்றைக் கொண்டு (f ∘ g) ∘ h = f ∘ (g ∘ h) எனக் காட்டுக: f(x) = x - 4, g(x) = x² மற்றும் h(x) = 3x - 5.', ans: 'Both equal (3x - 5)² - 4' },
+        { ex: 'Unit Ex 1', marks: 2, en: 'If the ordered pairs (x² - 3x, y² + 4y) and (-2, 5) are equal, then find x and y.', ta: '(x² - 3x, y² + 4y) மற்றும் (-2, 5) ஆகிய வரிசைச் சோடிகள் சமம் எனில் x மற்றும் y-ஐக் காண்க.', ans: 'x = 1, 2; y = -5, 1' },
+        { ex: 'Unit Ex 1', marks: 5, en: 'The Cartesian product A × A has 9 elements among which (-1, 0) and (0, 1) are found. Find the set A and the remaining elements of A × A.', ta: 'A × A என்ற கார்டீசியன் பெருக்கல் பலனின் 9 உறுப்புகளில் (-1, 0) மற்றும் (0, 1) ஆகியவையும் உள்ளது எனில், A-ல் உள்ள உறுப்புகளைக் காண்க. மேலும் A × A-ன் மீதமுள்ள உறுப்புகளைக் காண்க.', ans: 'A = {-1, 0, 1}' },
+        { ex: 'Ex 1.4', marks: 8, en: 'Draw the graph of y = x² + 3x - 4 and hence use it to solve x² + 3x - 4 = 0.', ta: 'y = x² + 3x - 4-ன் வரைபடம் வரைந்து அதனைப் பயன்படுத்தி x² + 3x - 4 = 0 என்ற சமன்பாட்டைத் தீர்க்கவும்.', ans: 'x = -4, 1' },
+        { ex: 'Ex 1.5', marks: 8, en: 'Construct a triangle similar to a given triangle PQR with its sides equal to 3/5 of the corresponding sides of the triangle PQR (scale factor 3/5 < 1).', ta: 'கொடுக்கப்பட்ட முக்கோணம் PQR-க்கு ஒத்த பக்கங்களின் விகிதம் 3/5 என அமையுமாறு ஒரு வடிவொத்த முக்கோணம் வரைக (அளவு காரணி 3/5 < 1).', ans: 'Geometric Construction' }
+      ];
+      bbExercises.forEach(q => pushQ({ ...q, source: 'bookback' }));
+
+      const interiorHots = [
+        { ex: 'Ex 1.1', marks: 1, en: 'If n(A) = 4 and n(B) = 5, then the number of elements in (A × B) ∩ (B × A) when A and B have 2 common elements is', ta: 'n(A) = 4, n(B) = 5 மற்றும் A, B ஆகியவற்றிற்கு 2 பொது உறுப்புகள் இருப்பின் (A × B) ∩ (B × A)-ல் உள்ள உறுப்புகளின் எண்ணிக்கை', optionsTa: ['2', '4', '9', '20'], optionsEn: ['2', '4', '9', '20'], ans: '(b) / (ஆ) 4' },
+        { ex: 'Ex 1.1', marks: 2, en: 'If A × B = {(a, x), (a, y), (b, x), (b, y)}, find n(A × A) + n(B × B).', ta: 'A × B = {(a, x), (a, y), (b, x), (b, y)} எனில் n(A × A) + n(B × B)-ன் மதிப்பைக் காண்க.', ans: '4 + 4 = 8' },
+        { ex: 'Ex 1.1', marks: 5, en: 'Let A = {x ∈ N | x² < 20}, B = {x ∈ W | 2x < 7} and C = {2, 4}. Verify that A × (B ∩ C) = (A × B) ∩ (A × C).', ta: 'A = {x ∈ N | x² < 20}, B = {x ∈ W | 2x < 7} மற்றும் C = {2, 4} எனில் A × (B ∩ C) = (A × B) ∩ (A × C) என்பதைச் சரிபார்க்க.', ans: 'Verified' },
+        { ex: 'Ex 1.2', marks: 1, en: 'The number of reflexive relations on a set with 3 elements is', ta: '3 உறுப்புகள் கொண்ட கணத்தின் மீது வரையறுக்கப்படும் தற்சுட்டு உறவுகளின் எண்ணிக்கை', optionsTa: ['64', '512', '8', '16'], optionsEn: ['64', '512', '8', '16'], ans: '(a) / (அ) 64' },
+        { ex: 'Ex 1.2', marks: 2, en: 'If R = {(x, y) | x + 2y = 10, x, y ∈ N}, write R in roster form and find its domain.', ta: 'R = {(x, y) | x + 2y = 10, x, y ∈ N} எனில் R-ஐ பட்டியல் முறையில் எழுதி அதன் மதிப்பகத்தைக் காண்க.', ans: 'R={(8,1),(6,2),(4,3),(2,4)}; Domain={2,4,6,8}' },
+        { ex: 'Ex 1.3', marks: 1, en: 'If f(x) = x² - 3x + 2, then f(f(1)) is equal to', ta: 'f(x) = x² - 3x + 2 எனில் f(f(1))-ன் மதிப்பு', optionsTa: ['0', '1', '2', '-2'], optionsEn: ['0', '1', '2', '-2'], ans: '(c) / (இ) 2' },
+        { ex: 'Ex 1.3', marks: 2, en: 'Find the domain of the real function f(x) = 1 / √(x - 5).', ta: 'f(x) = 1 / √(x - 5) என்ற மெய்மதிப்புச் சார்பின் மதிப்பகத்தைக் காண்க.', ans: '(5, ∞)' },
+        { ex: 'Ex 1.4', marks: 1, en: 'A constant function from a set with 5 elements to a set with 3 elements is always', ta: '5 உறுப்புகள் கொண்ட கணத்திலிருந்து 3 உறுப்புகள் கொண்ட கணத்திற்கு வரையறுக்கப்படும் மாறிலிச் சார்பு எப்போதும்', optionsTa: ['One-to-one', 'Onto', 'Bijective', 'Into'], optionsEn: ['One-to-one', 'Onto', 'Bijective', 'Into'], ans: '(d) / (ஈ) Into / உட்சார்பு' },
+        { ex: 'Ex 1.4', marks: 5, en: 'If f : R → R is defined by f(x) = { 3x - 2, x > 3; x² - 2, -2 ≤ x ≤ 3; 2x + 1, x < -2 }, find f(4) + f(1) - f(-3).', ta: 'f : R → R ஆனது f(x) = { 3x - 2, x > 3; x² - 2, -2 ≤ x ≤ 3; 2x + 1, x < -2 } என வரையறுக்கப்பட்டால் f(4) + f(1) - f(-3)-ன் மதிப்பைக் காண்க.', ans: '10 + (-1) - (-5) = 14' },
+        { ex: 'Ex 1.5', marks: 1, en: 'If f(x) = ax + b and f(f(x)) = 9x + 8, where a > 0, then (a, b) is', ta: 'f(x) = ax + b மற்றும் f(f(x)) = 9x + 8 (a > 0) எனில் (a, b) என்பது', optionsTa: ['(3, 2)', '(3, 4)', '(2, 3)', '(9, 4)'], optionsEn: ['(3, 2)', '(3, 4)', '(2, 3)', '(9, 4)'], ans: '(a) / (அ) (3, 2)' },
+        { ex: 'Ex 1.5', marks: 2, en: 'If f(x) = x² - 1 and g(x) = x - 2, find a if g(f(a)) = 1.', ta: 'f(x) = x² - 1 மற்றும் g(x) = x - 2 எனில் g(f(a)) = 1 எனில் a-ன் மதிப்பைக் காண்க.', ans: 'a = ±2' },
+        { ex: 'Ex 1.5', marks: 5, en: 'If f(x) = (x - 1)/(x + 1), x ≠ -1, show that f(f(x)) = -1/x, provided x ≠ 0.', ta: 'f(x) = (x - 1)/(x + 1), x ≠ -1 எனில் f(f(x)) = -1/x (x ≠ 0) என நிறுவுக.', ans: 'Verified' }
+      ];
+      interiorHots.forEach(q => pushQ({ ...q, source: 'interior' }));
+
+      pushQ({ cls: '10', subject: 'Mathematics', unit: '10_math_u2', ex: 'Ex 2.1', source: 'bookback', marks: 2, ta: 'a மற்றும் b என்பன இரு மிகை முழுக்கள். மேலும் aᵇ × bᵃ = 800 எனில் a மற்றும் b-ஐக் காண்க.', en: 'If a and b are two positive integers such that aᵇ × bᵃ = 800, find a and b.', ans: 'a = 2, b = 5' });
+      pushQ({ cls: '10', subject: 'Science', unit: '10_sci_u1', ex: 'Unit 1', source: 'bookback', marks: 1, ta: 'நிலைமம் என்பது எதனைச் சார்ந்தது?', en: 'Inertia of a body depends on :', optionsTa: ['பொருளின் எடை', 'கோளின் ஈர்ப்பு முடுக்கம்', 'பொருளின் நிறை', '(அ) மற்றும் (ஆ)'], optionsEn: ['weight of the object', 'acceleration due to gravity', 'mass of the object', 'Both (a) and (b)'], ans: '(c) / (இ) mass of the object / பொருளின் நிறை' });
+      pushQ({ cls: '10', subject: 'Social Science', unit: '10_soc_u1', ex: 'Unit 1', source: 'bookback', marks: 2, ta: 'முதல் உலகப் போருக்கான உடனடிக் காரணம் யாது?', en: 'What was the immediate cause of the First World War?', ans: 'Assassination of Archduke Franz Ferdinand' });
+      pushQ({ cls: '10', subject: 'Tamil', unit: '10_tam_u1', ex: 'இயல் 1', source: 'bookback', marks: 2, en: 'Write a short note on Tamil language heritage.', ta: '‘நற்றமிழே’ எனப் பாவலரேறு பெருஞ்சித்திரனார் போற்றக் காரணம் யாது?', ans: 'சங்க இலக்கியப் பெருமை' });
+      pushQ({ cls: '10', subject: 'English', unit: '10_eng_u1', ex: 'Unit 1', source: 'bookback', marks: 2, en: 'Why did the young seagull fail to fly?', ta: 'இளம் கடற்பறவை பறக்கத் தயங்கியது ஏன்?', ans: 'He was afraid that his wings would not support him.' });
+      pushQ({ cls: '12', subject: 'Mathematics', unit: '12_math_u1', ex: 'Ex 1.1', source: 'bookback', marks: 2, en: 'Find the rank of the matrix [[1, 2, 3], [2, 4, 6], [3, 6, 9]].', ta: '[[1, 2, 3], [2, 4, 6], [3, 6, 9]] என்ற அணியின் தரம் காண்க.', ans: 'Rank = 1' });
+
+      return items;
+    }
+
+    function loadBank() {
+      try {
+        const saved = localStorage.getItem('hhss_tn_qbank_v4');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 20) {
+            QUESTION_BANK = parsed.map(q => {
+              const ta = cleanText(q.ta);
+              const en = cleanText(q.en);
+              return {
+                ...q,
+                source: normalizeSource(q.source, en || ta),
+                ta,
+                en
+              };
+            });
+          } else {
+            QUESTION_BANK = buildInitialBank();
+          }
+        } else {
+          QUESTION_BANK = buildInitialBank();
+        }
+      } catch (e) {
+        QUESTION_BANK = buildInitialBank();
+      }
+      document.getElementById('bank-count-badge').textContent = QUESTION_BANK.length;
+    }
+
+    function saveBank() {
+      try {
+        localStorage.setItem('hhss_tn_qbank_v4', JSON.stringify(QUESTION_BANK));
+      } catch (e) {}
+      document.getElementById('bank-count-badge').textContent = QUESTION_BANK.length;
+    }
+
+    // ==================== LOGIN & CLASS+SUBJECT PROFILE ENFORCEMENT ====================
+    function showLoginError(msg) {
+      const el = document.getElementById('login-error-msg');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function clearLoginError() {
+      document.getElementById('login-error-msg').classList.add('hidden');
+    }
+
+    function onLoginRoleChange() {
+      clearLoginError();
+      const role = document.getElementById('login-role').value;
+      document.getElementById('login-profile-wrap').classList.toggle('hidden', role !== 'staff');
+      document.getElementById('login-pass').value = role === 'admin' ? 'admin123' : 'staff123';
+    }
+
+    async function performCloudLogin() {
+      clearLoginError();
+      if (!supabaseClient) return;
+      const email = document.getElementById('cloud-email').value.trim();
+      const password = document.getElementById('cloud-password').value;
+      if (!email || !password) {
+        showLoginError('Please enter your school email and password.');
+        return;
+      }
+
+      const { error: authErr } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (authErr) {
+        showLoginError('Login failed: ' + authErr.message);
+        return;
+      }
+
+      const { data: profile } = await supabaseClient
+        .from('staff_profiles')
+        .select('*')
+        .eq('email', email)
+        .single();
+
+      const role = profile?.role || 'staff';
+      const cls = profile?.assigned_class || '10';
+      const subject = profile?.assigned_subject || 'Mathematics';
+
+      const { data: secRow } = await supabaseClient
+        .from('school_security')
+        .select('*')
+        .eq('id', 1)
+        .single();
+
+      if (secRow) {
+        SECURITY_CONFIG.campusIpLock = !!secRow.campus_ip_lock;
+        SECURITY_CONFIG.allowedIps = secRow.allowed_ips || [];
+      }
+
+      if (role !== 'admin' && !verifyCampusIpForStaff()) {
+        await supabaseClient.auth.signOut();
+        showLoginError(`Access Denied: Staff logins are restricted to Hindu Higher Secondary School premises network. Your IP (${clientPublicIp}) is outside school campus.`);
+        return;
+      }
+
+      applyLogin(role, cls, subject);
+      await pullSupabaseToLocalBank();
+    }
+
+    function submitLocalLogin() {
+      clearLoginError();
+      const role = document.getElementById('login-role').value;
+      const cls = document.getElementById('login-class').value;
+      const subject = document.getElementById('login-subject').value;
+      const pass = document.getElementById('login-pass').value;
+
+      if (role === 'admin' && pass !== 'admin123') {
+        showLoginError('Invalid Director passcode.');
+        return;
+      }
+      if (role === 'staff' && pass !== 'staff123') {
+        showLoginError('Invalid Staff passcode.');
+        return;
+      }
+      if (role !== 'admin' && !verifyCampusIpForStaff()) {
+        showLoginError(`Access Denied: Staff logins are permitted only inside Hindu Higher Secondary School campus network. Your IP (${clientPublicIp}) is not authorized.`);
+        return;
+      }
+
+      applyLogin(role, role === 'admin' ? 'ALL' : cls, role === 'admin' ? 'ALL' : subject);
+    }
+
+    function quickLogin(role, cls = '10', subject = 'Mathematics') {
+      clearLoginError();
+      document.getElementById('login-role').value = role;
+      if (role === 'staff') {
+        document.getElementById('login-class').value = cls;
+        document.getElementById('login-subject').value = subject;
+      }
+      onLoginRoleChange();
+
+      if (role !== 'admin' && !verifyCampusIpForStaff()) {
+        showLoginError(`Access Denied: Staff logins are permitted only inside Hindu Higher Secondary School campus network. Your IP (${clientPublicIp}) is not authorized.`);
+        return;
+      }
+
+      applyLogin(role, role === 'staff' ? cls : 'ALL', role === 'staff' ? subject : 'ALL');
+    }
+
+    function applyLogin(role, cls, subject) {
+      currentUser = { role, cls, subject };
+      document.getElementById('login-modal').classList.add('hidden');
+      const badge = document.getElementById('role-badge');
+      const btnApp = document.getElementById('btn-download-app');
+      const btnDoc = document.getElementById('btn-export-doc');
+      const btnSec = document.getElementById('btn-security-settings');
+      const clsSel = document.getElementById('sel-class');
+      const subjSel = document.getElementById('sel-subject');
+
+      if (role === 'admin') {
+        badge.textContent = 'DIRECTOR (ALL CLASSES & SUBJECTS)';
+        btnApp.classList.remove('hidden');
+        btnDoc.classList.remove('hidden');
+        btnSec.classList.remove('hidden');
+        clsSel.disabled = false;
+        subjSel.disabled = false;
+      } else {
+        const assignedCls = cls && cls !== 'ALL' ? cls : '10';
+        const assignedSubj = subject && subject !== 'ALL' ? subject : 'Mathematics';
+        badge.textContent = `STAFF • CLASS ${assignedCls} ${assignedSubj.toUpperCase()}`;
+        btnApp.classList.add('hidden');
+        btnDoc.classList.add('hidden');
+        btnSec.classList.add('hidden');
+        clsSel.value = assignedCls;
+        clsSel.disabled = true;
+        subjSel.value = assignedSubj;
+        subjSel.disabled = true;
+      }
+      onClassOrSubjectChange();
+      showToast(role === 'admin'
+        ? 'Logged in as Director (Full Access)'
+        : `Logged in as Class ${cls} ${subject} Staff Profile`);
+    }
+
+    function openLoginModal() {
+      clearLoginError();
+      document.getElementById('login-modal').classList.remove('hidden');
+    }
+
+    // ==================== SYLLABUS & MULTI-SELECT FILTERS ====================
+    function onClassOrSubjectChange() {
+      const cls = document.getElementById('sel-class').value;
+      const subj = document.getElementById('sel-subject').value;
+      const bankSubtitle = document.getElementById('bank-profile-subtitle');
+      if (bankSubtitle) {
+        bankSubtitle.textContent = `Class ${cls} • ${subj}`;
+      }
+      const key = `${cls}_${subj}`;
+      const units = SYLLABUS_UNITS[key] || [];
+
+      selectedUnits = new Set(units.map(u => u.id));
+      const unitListEl = document.getElementById('unit-checkbox-list');
+      unitListEl.innerHTML = units.map(u => `
+        <label class="flex items-center gap-2 p-1.5 rounded-lg hover:bg-slate-50 cursor-pointer text-xs">
+          <input type="checkbox" value="${u.id}" checked onchange="onUnitCheckboxChange()" class="unit-chk rounded text-indigo-600" />
+          <span class="truncate font-medium text-slate-700">${u.name}</span>
+        </label>
+      `).join('') || '<p class="text-xs text-slate-400 p-2">No units found</p>';
+
+      updateUnitSummary();
+      populateExercisesForSelectedUnits();
+      generateQuestionPaper(false);
+      renderBankExercisePills();
+      renderBankTable();
+    }
+
+    function toggleMultiDropdown(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const otherId = id === 'unit-dropdown' ? 'ex-dropdown' : 'unit-dropdown';
+      document.getElementById(otherId)?.classList.add('hidden');
+      el.classList.toggle('hidden');
+    }
+
+    function selectAllUnits(checked) {
+      document.querySelectorAll('.unit-chk').forEach(cb => { cb.checked = checked; });
+      onUnitCheckboxChange();
+    }
+
+    function onUnitCheckboxChange() {
+      selectedUnits = new Set(Array.from(document.querySelectorAll('.unit-chk:checked')).map(cb => cb.value));
+      updateUnitSummary();
+      populateExercisesForSelectedUnits();
+      generateQuestionPaper(false);
+    }
+
+    function updateUnitSummary() {
+      const total = document.querySelectorAll('.unit-chk').length;
+      const count = selectedUnits.size;
+      const lbl = document.getElementById('unit-summary-label');
+      lbl.textContent = count === 0 ? 'None Selected' : (count === total ? `All Chapters (${count})` : `${count} Chapter(s) Selected`);
+    }
+
+    function populateExercisesForSelectedUnits() {
+      const cls = document.getElementById('sel-class').value;
+      const subj = document.getElementById('sel-subject').value;
+      const matching = QUESTION_BANK.filter(q => q.cls === cls && q.subject === subj && (selectedUnits.size === 0 || selectedUnits.has(q.unit)));
+      const exSet = Array.from(new Set(matching.map(q => q.ex)));
+
+      selectedExercises = new Set(exSet);
+      const exListEl = document.getElementById('ex-checkbox-list');
+      exListEl.innerHTML = exSet.map(ex => `
+        <label class="flex items-center gap-2 p-1.5 rounded-lg hover:bg-slate-50 cursor-pointer text-xs">
+          <input type="checkbox" value="${ex}" checked onchange="onExerciseCheckboxChange()" class="ex-chk rounded text-indigo-600" />
+          <span class="font-semibold text-slate-700">${ex}</span>
+        </label>
+      `).join('') || '<p class="text-xs text-slate-400 p-2">No exercises found</p>';
+
+      updateExerciseSummary();
+    }
+
+    function selectAllExercises(checked) {
+      document.querySelectorAll('.ex-chk').forEach(cb => { cb.checked = checked; });
+      onExerciseCheckboxChange();
+    }
+
+    function onExerciseCheckboxChange() {
+      selectedExercises = new Set(Array.from(document.querySelectorAll('.ex-chk:checked')).map(cb => cb.value));
+      updateExerciseSummary();
+      generateQuestionPaper(false);
+    }
+
+    function updateExerciseSummary() {
+      const total = document.querySelectorAll('.ex-chk').length;
+      const count = selectedExercises.size;
+      const lbl = document.getElementById('ex-summary-label');
+      lbl.textContent = count === 0 ? 'None Selected' : (count === total ? `All Exercises (${count})` : `${count} Exercise(s) Selected`);
+    }
+
+    function setSourcePreset(mode) {
+      document.getElementById('chk-bookback').checked = (mode === 'bookback' || mode === 'all');
+      document.getElementById('chk-interior').checked = (mode === 'interior' || mode === 'all');
+      onSourceCheckboxChange();
+    }
+
+    function onSourceCheckboxChange() {
+      const bb = document.getElementById('chk-bookback').checked;
+      const intr = document.getElementById('chk-interior').checked;
+      if (!bb && !intr) {
+        document.getElementById('chk-bookback').checked = true;
+      }
+      generateQuestionPaper(false);
+    }
+
+    function setMedium(med) {
+      currentMedium = med;
+      ['bilingual', 'tamil', 'english'].forEach(m => {
+        const btn = document.getElementById('med-' + m);
+        if (m === med) {
+          btn.className = 'py-2 px-2 rounded-xl text-xs font-bold border-2 border-indigo-600 bg-indigo-50 text-indigo-800';
+        } else {
+          btn.className = 'py-2 px-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50';
+        }
+      });
+      renderPaper();
+    }
+
+    // ==================== BLUEPRINT & PAPER GENERATION ====================
+    function updateBlueprintTotals() {
+      const getVal = id => Math.max(0, parseInt(document.getElementById(id).value, 10) || 0);
+      const m1 = getVal('bp-1m-bb') + getVal('bp-1m-int');
+      const m2 = getVal('bp-2m-bb') + getVal('bp-2m-int');
+      const m5 = getVal('bp-5m-bb') + getVal('bp-5m-int');
+      const m8 = getVal('bp-8m-bb') + getVal('bp-8m-int');
+
+      document.getElementById('bp-1m-sub').textContent = `${m1} × 1 = ${m1}`;
+      document.getElementById('bp-2m-sub').textContent = `${m2} × 2 = ${m2 * 2}`;
+      document.getElementById('bp-5m-sub').textContent = `${m5} × 5 = ${m5 * 5}`;
+      document.getElementById('bp-8m-sub').textContent = `${m8} × 8 = ${m8 * 8}`;
+
+      const grand = m1 + (m2 * 2) + (m5 * 5) + (m8 * 8);
+      document.getElementById('total-marks-pill').textContent = `Total: ${grand} Marks`;
+      return grand;
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function pickQuestionsForPart(pool, marks, bbCount, intCount, allowBB, allowInt) {
+      const ofMarks = pool.filter(q => q.marks === marks);
+      const bbPool = allowBB ? shuffleArray(ofMarks.filter(q => q.source === 'bookback')) : [];
+      const intPool = allowInt ? shuffleArray(ofMarks.filter(q => q.source === 'interior')) : [];
+
+      let chosen = [];
+      if (allowBB && allowInt) {
+        chosen.push(...bbPool.slice(0, bbCount));
+        chosen.push(...intPool.slice(0, intCount));
+        const target = bbCount + intCount;
+        if (chosen.length < target) {
+          const usedIds = new Set(chosen.map(c => c.id));
+          const remainder = shuffleArray(ofMarks.filter(q => !usedIds.has(q.id)));
+          chosen.push(...remainder.slice(0, target - chosen.length));
+        }
+      } else {
+        const target = bbCount + intCount;
+        const singlePool = allowBB ? bbPool : intPool;
+        chosen.push(...singlePool.slice(0, target));
+      }
+      return chosen;
+    }
+
+    function generateQuestionPaper(notify = true) {
+      updateBlueprintTotals();
+      const cls = document.getElementById('sel-class').value;
+      const subj = document.getElementById('sel-subject').value;
+      const allowBB = document.getElementById('chk-bookback').checked;
+      const allowInt = document.getElementById('chk-interior').checked;
+
+      const pool = QUESTION_BANK.filter(q =>
+        q.cls === cls &&
+        q.subject === subj &&
+        (selectedUnits.size === 0 || selectedUnits.has(q.unit)) &&
+        (selectedExercises.size === 0 || selectedExercises.has(q.ex))
+      );
+
+      const getVal = id => Math.max(0, parseInt(document.getElementById(id).value, 10) || 0);
+
+      ACTIVE_PAPER.part1 = pickQuestionsForPart(pool, 1, getVal('bp-1m-bb'), getVal('bp-1m-int'), allowBB, allowInt);
+      ACTIVE_PAPER.part2 = pickQuestionsForPart(pool, 2, getVal('bp-2m-bb'), getVal('bp-2m-int'), allowBB, allowInt);
+      ACTIVE_PAPER.part3 = pickQuestionsForPart(pool, 5, getVal('bp-5m-bb'), getVal('bp-5m-int'), allowBB, allowInt);
+      ACTIVE_PAPER.part4 = pickQuestionsForPart(pool, 8, getVal('bp-8m-bb'), getVal('bp-8m-int'), allowBB, allowInt);
+
+      renderPaper();
+      if (notify) showToast('Generated fresh question paper!');
+    }
+
+    function shuffleMcqSet() {
+      if (ACTIVE_PAPER.part1.length > 1) {
+        ACTIVE_PAPER.part1 = shuffleArray(ACTIVE_PAPER.part1);
+      }
+      const sets = ['SET A', 'SET B', 'SET C', 'SET D'];
+      const curIdx = sets.indexOf(ACTIVE_PAPER.setCode);
+      const nextSet = sets[(curIdx + 1) % sets.length];
+      ACTIVE_PAPER.setCode = nextSet;
+      document.getElementById('sel-set-code').value = nextSet;
+      document.getElementById('active-set-badge').textContent = nextSet;
+      const afterNext = sets[(curIdx + 2) % sets.length];
+      document.getElementById('set-label-btn').textContent = `${nextSet.replace('SET ', 'Set ')} → ${afterNext.replace('SET ', '')}`;
+      renderPaper();
+      showToast(`Shuffled Part I (MCQs) only → ${nextSet}`);
+    }
+
+    function onSetCodeChange() {
+      ACTIVE_PAPER.setCode = document.getElementById('sel-set-code').value;
+      document.getElementById('active-set-badge').textContent = ACTIVE_PAPER.setCode;
+      renderPaper();
+    }
+
+    // ==================== DIRECT ON-PAPER ACTIONS ====================
+    function removeQuestionFromPaper(partKey, idxInPart) {
+      if (!ACTIVE_PAPER[partKey]) return;
+      ACTIVE_PAPER[partKey].splice(idxInPart, 1);
+      renderPaper();
+      showToast('Question removed from paper');
+    }
+
+    function openAddToPaperModal(defaultMarks) {
+      openQuestionModal(null, defaultMarks, true);
+    }
+
+    function renderQuestionActionToolbar(qId, partKey, idxInPart) {
+      return `
+        <div class="no-print flex flex-wrap items-center gap-1 shrink-0 font-sans">
+          <button type="button" onclick="openQuestionModal('${qId}')" title="Edit this question text/options" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-[10px] font-bold transition">
+            ✎ Edit
+          </button>
+          <button type="button" onclick="openSwapModal('${partKey}', ${idxInPart})" title="Swap with another question" class="px-2 py-0.5 rounded bg-indigo-100 hover:bg-indigo-200 text-indigo-800 text-[10px] font-bold transition">
+            ⇄ Swap
+          </button>
+          <button type="button" onclick="removeQuestionFromPaper('${partKey}', ${idxInPart})" title="Remove from this paper" class="px-1.5 py-0.5 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10px] font-bold transition">
+            ✕
+          </button>
+        </div>
+      `;
+    }
+
+    // ==================== PAPER RENDERER ====================
+    function formatMcqHtml(q, qNum, idxInPart) {
+      const taLabels = ['(அ)', '(ஆ)', '(இ)', '(ஈ)'];
+      const enLabels = ['(a)', '(b)', '(c)', '(d)'];
+      const optsTa = q.optionsTa || q.optionsEn || ['—', '—', '—', '—'];
+      const optsEn = q.optionsEn || q.optionsTa || ['—', '—', '—', '—'];
+
+      const renderOptGrid = (labels, arr) => `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-1 pl-5 mt-1 text-[13px]">
+          ${[0, 1, 2, 3].map(i => `<div><span class="font-bold mr-1">${labels[i]}</span> ${arr[i] || ''}</div>`).join('')}
+        </div>
+      `;
+
+      let body = '';
+      if (currentMedium === 'bilingual') {
+        body = `
+          <div class="font-medium text-slate-900">${q.ta || q.en}</div>
+          ${renderOptGrid(taLabels, optsTa)}
+          <div class="text-slate-800 mt-1.5">${q.en || q.ta}</div>
+          ${renderOptGrid(enLabels, optsEn)}
+        `;
+      } else if (currentMedium === 'tamil') {
+        body = `
+          <div class="font-medium text-slate-900">${q.ta || q.en}</div>
+          ${renderOptGrid(taLabels, optsTa)}
+        `;
+      } else {
+        body = `
+          <div class="font-medium text-slate-900">${q.en || q.ta}</div>
+          ${renderOptGrid(enLabels, optsEn)}
+        `;
+      }
+
+      return `
+        <div class="relative flex items-start gap-2 py-2 rounded-lg hover:bg-slate-50/80">
+          <span class="font-bold min-w-[26px]">${qNum}.</span>
+          <div class="flex-1 text-[13.5px] leading-relaxed">${body}</div>
+          ${renderQuestionActionToolbar(q.id, 'part1', idxInPart)}
+        </div>
+      `;
+    }
+
+    function formatDescriptiveHtml(q, qNum, partKey, idxInPart) {
+      let body = '';
+      if (currentMedium === 'bilingual') {
+        body = `
+          <div class="font-medium text-slate-900">${q.ta || q.en}</div>
+          <div class="text-slate-800 mt-0.5">${q.en || q.ta}</div>
+        `;
+      } else if (currentMedium === 'tamil') {
+        body = `<div class="font-medium text-slate-900">${q.ta || q.en}</div>`;
+      } else {
+        body = `<div class="font-medium text-slate-900">${q.en || q.ta}</div>`;
+      }
+
+      return `
+        <div class="relative flex items-start gap-2 py-2 rounded-lg hover:bg-slate-50/80">
+          <span class="font-bold min-w-[26px]">${qNum}.</span>
+          <div class="flex-1 text-[13.5px] leading-relaxed">
+            ${body}
+            <span class="no-print inline-block mt-0.5 text-[10px] font-sans font-semibold px-1.5 py-0.2 rounded ${q.source === 'bookback' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">
+              ${q.ex} • ${q.source === 'bookback' ? 'Book Back' : 'Interior'}
+            </span>
+          </div>
+          ${renderQuestionActionToolbar(q.id, partKey, idxInPart)}
+        </div>
+      `;
+    }
+
+    function renderPaper() {
+      const school = document.getElementById('inp-school').value || 'HINDU HIGHER SECONDARY SCHOOL';
+      const subschool = document.getElementById('inp-subschool').value || 'SINCE 1912';
+      const exam = document.getElementById('inp-exam').value || 'EXAMINATION';
+      const time = document.getElementById('inp-time').value || '3.00 Hours';
+      const cls = document.getElementById('sel-class').value;
+      const subj = document.getElementById('sel-subject').value;
+      const showWm = document.getElementById('chk-watermark').checked;
+      const showKey = document.getElementById('chk-answerkey').checked;
+
+      const actualTotalMarks =
+        (ACTIVE_PAPER.part1.length * 1) +
+        (ACTIVE_PAPER.part2.length * 2) +
+        (ACTIVE_PAPER.part3.length * 5) +
+        (ACTIVE_PAPER.part4.length * 8);
+
+      const wmLayer = document.getElementById('paper-watermark-layer');
+      wmLayer.innerHTML = showWm ? getLogoHtml('w-80 h-80') : '';
+
+      let qCounter = 1;
+      const p1Html = ACTIVE_PAPER.part1.map((q, i) => formatMcqHtml(q, qCounter++, i)).join('');
+      const p2Html = ACTIVE_PAPER.part2.map((q, i) => formatDescriptiveHtml(q, qCounter++, 'part2', i)).join('');
+      const p3Html = ACTIVE_PAPER.part3.map((q, i) => formatDescriptiveHtml(q, qCounter++, 'part3', i)).join('');
+      const p4Html = ACTIVE_PAPER.part4.map((q, i) => formatDescriptiveHtml(q, qCounter++, 'part4', i)).join('');
+
+      const allPaperQs = [
+        ...ACTIVE_PAPER.part1,
+        ...ACTIVE_PAPER.part2,
+        ...ACTIVE_PAPER.part3,
+        ...ACTIVE_PAPER.part4
+      ];
+
+      const answerKeyHtml = showKey && allPaperQs.length > 0 ? `
+        <div class="page-break-before mt-8 pt-5 border-t-2 border-dashed border-slate-400">
+          <h4 class="text-center font-bold text-sm uppercase tracking-wider mb-3">
+            ANSWER KEY / விடைக்குறிப்பு (${ACTIVE_PAPER.setCode})
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 text-xs">
+            ${allPaperQs.map((q, idx) => `
+              <div class="flex gap-2 py-0.5 border-b border-slate-100">
+                <span class="font-bold min-w-[26px]">${idx + 1}.</span>
+                <span class="text-slate-800">${q.ans || 'Refer Textbook'}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : '';
+
+      document.getElementById('paper-content').innerHTML = `
+        <div class="border-b-2 border-slate-900 pb-3">
+          <div class="flex items-center justify-between gap-3">
+            <div class="w-16 h-16 shrink-0">${getLogoHtml('w-16 h-16')}</div>
+            <div class="text-center flex-1">
+              <h2 class="text-lg sm:text-xl font-extrabold tracking-wide text-blue-950 uppercase">${school}</h2>
+              <p class="text-[11px] font-bold tracking-widest text-slate-600 uppercase">${subschool}</p>
+              <p class="text-xs sm:text-sm font-bold text-slate-900 mt-1 uppercase">${exam}</p>
+            </div>
+            <div class="border-2 border-slate-900 px-2.5 py-1 text-xs font-extrabold tracking-wider shrink-0">
+              ${ACTIVE_PAPER.setCode}
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between text-xs font-bold mt-3 pt-2 border-t border-slate-300 gap-2">
+            <span>Class / வகுப்பு: ${cls}</span>
+            <span>Subject / பாடம்: ${subj}</span>
+            <span>Time / நேரம்: ${time}</span>
+            <span>Max. Marks / மதிப்பெண்கள்: ${actualTotalMarks}</span>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex flex-wrap justify-between items-center gap-2 font-bold text-xs sm:text-sm bg-slate-100 px-2.5 py-1.5 border-y border-slate-300">
+            <span>PART - I / பகுதி - I (Choose the correct answer / சரியான விடையைத் தேர்ந்தெடுக்கவும்)</span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="openAddToPaperModal(1)" class="no-print font-sans text-[10px] px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-700 text-white font-bold">+ Add 1M</button>
+              <span>${ACTIVE_PAPER.part1.length} × 1 = ${ACTIVE_PAPER.part1.length}</span>
+            </div>
+          </div>
+          <div class="divide-y divide-slate-100">${p1Html || '<p class="text-xs text-slate-400 py-2 px-2">No 1-mark questions in this section.</p>'}</div>
+        </div>
+
+        <div class="space-y-1 pt-2">
+          <div class="flex flex-wrap justify-between items-center gap-2 font-bold text-xs sm:text-sm bg-slate-100 px-2.5 py-1.5 border-y border-slate-300">
+            <span>PART - II / பகுதி - II (Answer the following / கீழ்க்காணும் வினாக்களுக்கு விடையளிக்கவும்)</span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="openAddToPaperModal(2)" class="no-print font-sans text-[10px] px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-700 text-white font-bold">+ Add 2M</button>
+              <span>${ACTIVE_PAPER.part2.length} × 2 = ${ACTIVE_PAPER.part2.length * 2}</span>
+            </div>
+          </div>
+          <div class="divide-y divide-slate-100">${p2Html || '<p class="text-xs text-slate-400 py-2 px-2">No 2-mark questions in this section.</p>'}</div>
+        </div>
+
+        <div class="space-y-1 pt-2">
+          <div class="flex flex-wrap justify-between items-center gap-2 font-bold text-xs sm:text-sm bg-slate-100 px-2.5 py-1.5 border-y border-slate-300">
+            <span>PART - III / பகுதி - III (Answer in detail / விரிவாக விடையளிக்கவும்)</span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="openAddToPaperModal(5)" class="no-print font-sans text-[10px] px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-700 text-white font-bold">+ Add 5M</button>
+              <span>${ACTIVE_PAPER.part3.length} × 5 = ${ACTIVE_PAPER.part3.length * 5}</span>
+            </div>
+          </div>
+          <div class="divide-y divide-slate-100">${p3Html || '<p class="text-xs text-slate-400 py-2 px-2">No 5-mark questions in this section.</p>'}</div>
+        </div>
+
+        <div class="space-y-1 pt-2">
+          <div class="flex flex-wrap justify-between items-center gap-2 font-bold text-xs sm:text-sm bg-slate-100 px-2.5 py-1.5 border-y border-slate-300">
+            <span>PART - IV / பகுதி - IV (Graph / Geometry / செய்முறை வடிவியல் &amp; வரைபடம்)</span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="openAddToPaperModal(8)" class="no-print font-sans text-[10px] px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-700 text-white font-bold">+ Add 8M</button>
+              <span>${ACTIVE_PAPER.part4.length} × 8 = ${ACTIVE_PAPER.part4.length * 8}</span>
+            </div>
+          </div>
+          <div class="divide-y divide-slate-100">${p4Html || '<p class="text-xs text-slate-400 py-2 px-2">No 8-mark questions in this section.</p>'}</div>
+        </div>
+
+        ${answerKeyHtml}
+      `;
+    }
+
+    // ==================== SWAP SINGLE QUESTION ====================
+    function openSwapModal(partKey, idxInPart) {
+      swapTarget = { partKey, idxInPart };
+      document.getElementById('swap-modal').classList.remove('hidden');
+      renderSwapCandidates();
+    }
+
+    function closeSwapModal() {
+      swapTarget = null;
+      document.getElementById('swap-modal').classList.add('hidden');
+    }
+
+    function renderSwapCandidates() {
+      if (!swapTarget) return;
+      const currentQ = ACTIVE_PAPER[swapTarget.partKey][swapTarget.idxInPart];
+      if (!currentQ) return;
+
+      const scope = document.getElementById('swap-scope').value;
+      const term = (document.getElementById('swap-search').value || '').toLowerCase();
+      const cls = document.getElementById('sel-class').value;
+      const subj = document.getElementById('sel-subject').value;
+
+      const candidates = QUESTION_BANK.filter(q => {
+        if (q.cls !== cls || q.subject !== subj) return false;
+        if (q.marks !== currentQ.marks) return false;
+        if (scope === 'same_ex' && q.ex !== currentQ.ex) return false;
+        if (scope === 'same_unit' && q.unit !== currentQ.unit) return false;
+        if (term && !(`${q.ta} ${q.en} ${q.ex}`.toLowerCase().includes(term))) return false;
+        return true;
+      });
+
+      const listEl = document.getElementById('swap-candidates-list');
+      listEl.innerHTML = candidates.map(q => `
+        <div class="p-3 rounded-xl border border-slate-200 hover:border-indigo-400 bg-slate-50 flex items-start justify-between gap-3">
+          <div class="text-xs space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold text-[10px]">${q.ex}</span>
+              <span class="px-2 py-0.5 rounded ${q.source === 'bookback' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'} font-bold text-[10px]">
+                ${q.source === 'bookback' ? 'Book Back' : 'Interior'}
+              </span>
+            </div>
+            <p class="font-semibold text-slate-900">${q.ta}</p>
+            <p class="text-slate-700">${q.en}</p>
+          </div>
+          <button type="button" onclick="confirmSwap('${q.id}')" class="shrink-0 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">
+            Select
+          </button>
+        </div>
+      `).join('') || '<p class="text-xs text-slate-400 text-center py-6">No matching replacement questions found.</p>';
+    }
+
+    function confirmSwap(newQId) {
+      if (!swapTarget) return;
+      const found = QUESTION_BANK.find(q => q.id === newQId);
+      if (found) {
+        ACTIVE_PAPER[swapTarget.partKey][swapTarget.idxInPart] = found;
+        renderPaper();
+        showToast('Question swapped successfully!');
+      }
+      closeSwapModal();
+    }
+
+    // ==================== TAB 2: QUESTION BANK MANAGER ====================
+    function switchMainTab(tab) {
+      const isGen = tab === 'generator';
+      document.getElementById('view-generator').classList.toggle('hidden', !isGen);
+      document.getElementById('view-bank').classList.toggle('hidden', isGen);
+
+      document.getElementById('tab-btn-generator').className = isGen
+        ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-blue-950 shadow'
+        : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-900/70 hover:bg-blue-800 text-white';
+
+      document.getElementById('tab-btn-bank').className = !isGen
+        ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-blue-950 shadow'
+        : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-900/70 hover:bg-blue-800 text-white';
+
+      if (!isGen) {
+        renderBankExercisePills();
+        renderBankTable();
+      }
+    }
+
+    function renderBankExercisePills() {
+      const cls = document.getElementById('sel-class').value;
+      const subj = document.getElementById('sel-subject').value;
+      const exList = Array.from(new Set(QUESTION_BANK.filter(q => q.cls === cls && q.subject === subj).map(q => q.ex)));
+      const pills = ['ALL', ...exList];
+
+      document.getElementById('bank-ex-pills').innerHTML = pills.map(ex => {
+        const active = bankActiveExPill === ex;
+        return `
+          <button type="button" onclick="setBankExPill('${ex}')" class="px-3 py-1 rounded-full text-xs font-bold transition ${active ? 'bg-indigo-600 text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+            ${ex === 'ALL' ? 'All Exercises' : ex}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setBankExPill(ex) {
+      bankActiveExPill = ex;
+      renderBankExercisePills();
+      renderBankTable();
+    }
+
+    function renderBankTable() {
+      const cls = document.getElementById('sel-class').value;
+      const subj = document.getElementById('sel-subject').value;
+      const term = (document.getElementById('bank-search').value || '').toLowerCase();
+      const marksFilter = document.getElementById('bank-filter-marks').value;
+      const sourceFilter = document.getElementById('bank-filter-source').value;
+
+      const filtered = QUESTION_BANK.filter(q => {
+        if (q.cls !== cls || q.subject !== subj) return false;
+        if (bankActiveExPill !== 'ALL' && q.ex !== bankActiveExPill) return false;
+        if (marksFilter !== 'all' && String(q.marks) !== marksFilter) return false;
+        if (sourceFilter !== 'all' && q.source !== sourceFilter) return false;
+        if (term && !(`${q.ta} ${q.en} ${q.ex}`.toLowerCase().includes(term))) return false;
+        return true;
+      });
+
+      document.getElementById('bank-list').innerHTML = filtered.map(q => `
+        <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-white transition flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+          <div class="space-y-1.5 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-extrabold">${q.ex}</span>
+              <span class="px-2.5 py-0.5 rounded-full ${q.source === 'bookback' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'} text-[11px] font-bold">
+                ${q.source === 'bookback' ? 'Book Back' : 'Interior'}
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-800 text-[11px] font-extrabold">${q.marks} Mark(s)</span>
+            </div>
+            <p class="text-xs font-semibold text-slate-900 leading-relaxed">${q.ta}</p>
+            <p class="text-xs text-slate-700 leading-relaxed">${q.en}</p>
+            ${q.ans ? `<p class="text-[11px] font-semibold text-emerald-700">Ans: ${q.ans}</p>` : ''}
+          </div>
+
+          <div class="flex flex-wrap sm:flex-col gap-1.5 shrink-0">
+            <button type="button" onclick="openQuestionModal('${q.id}')" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold text-slate-700">
+              ✎ Edit
+            </button>
+            ${q.marks !== 5 ? `
+              <button type="button" onclick="convertQuestionMarks('${q.id}', 5)" class="px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold">
+                → Push to 5M
+              </button>
+            ` : `
+              <button type="button" onclick="convertQuestionMarks('${q.id}', 2)" class="px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold">
+                → Push to 2M
+              </button>
+            `}
+            <button type="button" onclick="addBankQuestionToPaper('${q.id}')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">
+              + Add to Paper
+            </button>
+          </div>
+        </div>
+      `).join('') || '<p class="text-center text-xs text-slate-400 py-8">No questions match this filter.</p>';
+    }
+
+    async function convertQuestionMarks(id, newMarks) {
+      const q = QUESTION_BANK.find(item => item.id === id);
+      if (!q) return;
+      q.marks = newMarks;
+      saveBank();
+      if (supabaseClient) {
+        await supabaseClient.from('questions').update({ marks: newMarks }).eq('id', id);
+      }
+      renderBankTable();
+      showToast(`Moved question to ${newMarks}-Mark category`);
+    }
+
+    function addBankQuestionToPaper(id) {
+      const q = QUESTION_BANK.find(item => item.id === id);
+      if (!q) return;
+      if (q.marks === 1) ACTIVE_PAPER.part1.push(q);
+      else if (q.marks === 2) ACTIVE_PAPER.part2.push(q);
+      else if (q.marks === 5) ACTIVE_PAPER.part3.push(q);
+      else ACTIVE_PAPER.part4.push(q);
+      renderPaper();
+      showToast(`Added to ${q.marks}-Mark section of active paper!`);
+    }
+
+    function openQuestionModal(id, defaultMarks = 2, insertIntoPaper = false) {
+      const modal = document.getElementById('q-modal');
+      document.getElementById('edit-q-insert-paper').value = insertIntoPaper ? '1' : '0';
+
+      if (id) {
+        const q = QUESTION_BANK.find(item => item.id === id);
+        if (!q) return;
+        document.getElementById('q-modal-title').textContent = 'Edit Question';
+        document.getElementById('edit-q-id').value = q.id;
+        document.getElementById('edit-q-ex').value = q.ex;
+        document.getElementById('edit-q-marks').value = String(q.marks);
+        document.getElementById('edit-q-source').value = q.source;
+        document.getElementById('edit-q-ta').value = q.ta;
+        document.getElementById('edit-q-en').value = q.en;
+        document.getElementById('edit-q-opt-ta').value = (q.optionsTa || []).join(', ');
+        document.getElementById('edit-q-opt-en').value = (q.optionsEn || []).join(', ');
+        document.getElementById('edit-q-ans').value = q.ans || '';
+      } else {
+        document.getElementById('q-modal-title').textContent = insertIntoPaper ? `Add New ${defaultMarks}-Mark Question to Paper` : 'Add New Question';
+        document.getElementById('edit-q-id').value = '';
+        document.getElementById('edit-q-ex').value = Array.from(selectedExercises)[0] || 'Ex 1.1';
+        document.getElementById('edit-q-marks').value = String(defaultMarks);
+        document.getElementById('edit-q-source').value = 'bookback';
+        document.getElementById('edit-q-ta').value = '';
+        document.getElementById('edit-q-en').value = '';
+        document.getElementById('edit-q-opt-ta').value = '';
+        document.getElementById('edit-q-opt-en').value = '';
+        document.getElementById('edit-q-ans').value = '';
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function closeQuestionModal() {
+      document.getElementById('q-modal').classList.add('hidden');
+    }
+
+    async function saveQuestionModal() {
+      const id = document.getElementById('edit-q-id').value;
+      const insertIntoPaper = document.getElementById('edit-q-insert-paper').value === '1';
+      const ex = document.getElementById('edit-q-ex').value.trim() || 'Ex 1.1';
+      const marks = parseInt(document.getElementById('edit-q-marks').value, 10) || 2;
+      const source = document.getElementById('edit-q-source').value;
+      const ta = cleanText(document.getElementById('edit-q-ta').value);
+      const en = cleanText(document.getElementById('edit-q-en').value);
+      const optTaRaw = document.getElementById('edit-q-opt-ta').value.trim();
+      const optEnRaw = document.getElementById('edit-q-opt-en').value.trim();
+      const ans = document.getElementById('edit-q-ans').value.trim();
+
+      const optionsTa = optTaRaw ? optTaRaw.split(',').map(s => s.trim()) : null;
+      const optionsEn = optEnRaw ? optEnRaw.split(',').map(s => s.trim()) : null;
+
+      let targetObj = null;
+      if (id) {
+        const q = QUESTION_BANK.find(item => item.id === id);
+        if (q) {
+          Object.assign(q, { ex, marks, source, ta, en, optionsTa, optionsEn, ans });
+          targetObj = q;
+        }
+      } else {
+        const cls = document.getElementById('sel-class').value;
+        const subject = document.getElementById('sel-subject').value;
+        const unit = Array.from(selectedUnits)[0] || `${cls}_math_u1`;
+        targetObj = {
+          id: 'Q_' + Date.now(),
+          cls,
+          subject,
+          unit,
+          ex,
+          source,
+          marks,
+          ta,
+          en,
+          optionsTa,
+          optionsEn,
+          ans
+        };
+        QUESTION_BANK.unshift(targetObj);
+        if (insertIntoPaper) {
+          if (marks === 1) ACTIVE_PAPER.part1.push(targetObj);
+          else if (marks === 2) ACTIVE_PAPER.part2.push(targetObj);
+          else if (marks === 5) ACTIVE_PAPER.part3.push(targetObj);
+          else ACTIVE_PAPER.part4.push(targetObj);
+        }
+      }
+
+      saveBank();
+      if (supabaseClient && targetObj) {
+        await supabaseClient.from('questions').upsert({
+          id: targetObj.id,
+          cls: targetObj.cls,
+          subject: targetObj.subject,
+          unit: targetObj.unit,
+          ex: targetObj.ex,
+          source: targetObj.source,
+          marks: targetObj.marks,
+          ta: targetObj.ta,
+          en: targetObj.en,
+          options_ta: targetObj.optionsTa,
+          options_en: targetObj.optionsEn,
+          ans: targetObj.ans
+        });
+      }
+
+      closeQuestionModal();
+      renderBankExercisePills();
+      renderBankTable();
+      renderPaper();
+      showToast(insertIntoPaper ? 'New question added directly to paper!' : 'Question updated on paper & bank!');
+    }
+
+    // ==================== EXPORTS ====================
+    function getExportFilename(ext) {
+      const cls = document.getElementById('sel-class').value;
+      const subj = document.getElementById('sel-subject').value.replace(/\s+/g, '_');
+      const setSlug = ACTIVE_PAPER.setCode.replace(/\s+/g, '_');
+      return `HHSS_Class${cls}_${subj}_${setSlug}.${ext}`;
+    }
+
+    function exportPdfMobileSafe() {
+      const paperHtml = document.getElementById('paper-content').innerHTML;
+      const filename = getExportFilename('pdf');
+      try {
+        const printWin = window.open('', '_blank');
+        if (printWin) {
+          printWin.document.write(`
+            <!DOCTYPE html>
+            <html>
+            <head>
+              <meta charset="UTF-8" />
+              <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+              <title>${filename}</title>
+              <script src="https://cdn.tailwindcss.com"><\/script>
+              <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;700&family=Noto+Serif+Tamil:wght@400;700&display=swap" rel="stylesheet" />
+              <style>
+                body { font-family: 'Noto Serif', 'Noto Serif Tamil', Georgia, serif; padding: 20px; }
+                .no-print { display: none !important; }
+                @media print { .print-bar { display: none !important; } body { padding: 0; } }
+              </style>
+            </head>
+            <body>
+              <div class="print-bar" style="background:#1e1b4b;color:#fff;padding:12px 16px;border-radius:12px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;font-family:sans-serif;font-size:13px;">
+                <span><strong>${filename}</strong> — Tap Print / Save as PDF</span>
+                <button onclick="window.print()" style="background:#10b981;color:#fff;border:none;padding:8px 14px;border-radius:8px;font-weight:bold;cursor:pointer;">🖨 Save / Print PDF</button>
+              </div>
+              ${paperHtml}
+              <script>setTimeout(() => { try { window.print(); } catch(e) {} }, 600);<\/script>
+            </body>
+            </html>
+          `);
+          printWin.document.close();
+          return;
+        }
+      } catch (e) {}
+      window.print();
+    }
+
+    function exportWordDoc() {
+      if (currentUser.role !== 'admin') {
+        showToast('Word (.doc) export is restricted to Director (Admin).');
+        return;
+      }
+      const clone = document.getElementById('paper-content').cloneNode(true);
+      clone.querySelectorAll('.no-print').forEach(el => el.remove());
+
+      const htmlDoc = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+        <head><meta charset='utf-8'><title>${getExportFilename('doc')}</title>
+        <style>body { font-family: 'Times New Roman', serif; font-size: 12pt; }</style>
+        </head>
+        <body>${clone.innerHTML}</body>
+        </html>
+      `;
+      const blob = new Blob(['\ufeff', htmlDoc], { type: 'application/msword' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = getExportFilename('doc');
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Downloaded ${getExportFilename('doc')}`);
+    }
+
+    function downloadStandaloneApp() {
+      if (currentUser.role !== 'admin') {
+        showToast('App download is restricted to Director (Admin).');
+        return;
+      }
+      const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'HHSS_Question_Paper_Generator.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Downloaded standalone HHSS_Question_Paper_Generator.html');
+    }
+
+    function handleLogoUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        customLogoDataUrl = e.target.result;
+        document.getElementById('navbar-logo-holder').innerHTML = getLogoHtml('w-full h-full');
+        document.getElementById('login-logo-holder').innerHTML = getLogoHtml('w-full h-full');
+        renderPaper();
+        showToast('Custom school logo updated!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // ==================== BOOTSTRAP ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('navbar-logo-holder').innerHTML = getLogoHtml('w-full h-full');
+      document.getElementById('login-logo-holder').innerHTML = getLogoHtml('w-full h-full');
+      detectClientIp();
+      loadSecurityConfig();
+      loadBank();
+      onClassOrSubjectChange();
+    });
+  </script>
+</body>
+</html>
