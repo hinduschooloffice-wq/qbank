@@ -51,7 +51,7 @@
         <div id="login-logo-holder" class="w-14 h-14 shrink-0 flex items-center justify-center"></div>
         <div>
           <h2 class="text-base font-extrabold text-blue-950 leading-tight">HINDU HIGHER SECONDARY SCHOOL</h2>
-          <p class="text-[11px] font-semibold text-amber-600">SINCE 1912 • Secured Exam &amp; Question Bank Portal</p>
+          <p class="text-[11px] font-semibold text-amber-600">Secured Exam &amp; Question Bank Portal</p>
         </div>
       </div>
 
@@ -354,7 +354,7 @@
           </div>
           <div>
             <label class="block text-[11px] font-bold text-slate-600 mb-1">Subtitle / Motto</label>
-            <input type="text" id="inp-subschool" value="SINCE 1912" oninput="renderPaper()" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-semibold" />
+            <input type="text" id="inp-subschool" value="" placeholder="Optional subtitle" oninput="renderPaper()" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-semibold" />
           </div>
           <div>
             <label class="block text-[11px] font-bold text-slate-600 mb-1">Examination Title</label>
@@ -1012,12 +1012,11 @@
       ];
       interiorHots.forEach(q => pushQ({ ...q, source: 'interior' }));
 
-      pushQ({ cls: '10', subject: 'Mathematics', unit: '10_math_u2', ex: 'Ex 2.1', source: 'bookback', marks: 2, ta: 'a மற்றும் b என்பன இரு மிகை முழுக்கள். மேலும் aᵇ × bᵃ = 800 எனில் a மற்றும் b-ஐக் காண்க.', en: 'If a and b are two positive integers such that aᵇ × bᵃ = 800, find a and b.', ans: 'a = 2, b = 5' });
       pushQ({ cls: '10', subject: 'Science', unit: '10_sci_u1', ex: 'Unit 1', source: 'bookback', marks: 1, ta: 'நிலைமம் என்பது எதனைச் சார்ந்தது?', en: 'Inertia of a body depends on :', optionsTa: ['பொருளின் எடை', 'கோளின் ஈர்ப்பு முடுக்கம்', 'பொருளின் நிறை', '(அ) மற்றும் (ஆ)'], optionsEn: ['weight of the object', 'acceleration due to gravity', 'mass of the object', 'Both (a) and (b)'], ans: '(c) / (இ) mass of the object / பொருளின் நிறை' });
       pushQ({ cls: '10', subject: 'Social Science', unit: '10_soc_u1', ex: 'Unit 1', source: 'bookback', marks: 2, ta: 'முதல் உலகப் போருக்கான உடனடிக் காரணம் யாது?', en: 'What was the immediate cause of the First World War?', ans: 'Assassination of Archduke Franz Ferdinand' });
-      pushQ({ cls: '10', subject: 'Tamil', unit: '10_tam_u1', ex: 'இயல் 1', source: 'bookback', marks: 2, en: 'Write a short note on Tamil language heritage.', ta: '‘நற்றமிழே’ எனப் பாவலரேறு பெருஞ்சித்திரனார் போற்றக் காரணம் யாது?', ans: 'சங்க இலக்கியப் பெருமை' });
-      pushQ({ cls: '10', subject: 'English', unit: '10_eng_u1', ex: 'Unit 1', source: 'bookback', marks: 2, en: 'Why did the young seagull fail to fly?', ta: 'இளம் கடற்பறவை பறக்கத் தயங்கியது ஏன்?', ans: 'He was afraid that his wings would not support him.' });
-      pushQ({ cls: '12', subject: 'Mathematics', unit: '12_math_u1', ex: 'Ex 1.1', source: 'bookback', marks: 2, en: 'Find the rank of the matrix [[1, 2, 3], [2, 4, 6], [3, 6, 9]].', ta: '[[1, 2, 3], [2, 4, 6], [3, 6, 9]] என்ற அணியின் தரம் காண்க.', ans: 'Rank = 1' });
+      pushQ({ cls: '10', subject: 'Tamil', unit: '10_tam_u1', ex: 'இயல் 1', source: 'bookback', marks: 2, ta: '‘நற்றமிழே’ எனப் பாவலரேறு பெருஞ்சித்திரனார் போற்றக் காரணம் யாது?', en: 'Write a short note on Tamil language heritage.', ans: 'சங்க இலக்கியப் பெருமை' });
+      pushQ({ cls: '10', subject: 'English', unit: '10_eng_u1', ex: 'Unit 1', source: 'bookback', marks: 2, ta: 'இளம் கடற்பறவை பறக்கத் தயங்கியது ஏன்?', en: 'Why did the young seagull fail to fly?', ans: 'He was afraid that his wings would not support him.' });
+      pushQ({ cls: '12', subject: 'Mathematics', unit: '12_math_u1', ex: 'Ex 1.1', source: 'bookback', marks: 2, ta: '[[1, 2, 3], [2, 4, 6], [3, 6, 9]] என்ற அணியின் தரம் காண்க.', en: 'Find the rank of the matrix [[1, 2, 3], [2, 4, 6], [3, 6, 9]].', ans: 'Rank = 1' });
 
       return items;
     }
@@ -1028,16 +1027,18 @@
         if (saved) {
           const parsed = JSON.parse(saved);
           if (Array.isArray(parsed) && parsed.length > 20) {
-            QUESTION_BANK = parsed.map(q => {
-              const ta = cleanText(q.ta);
-              const en = cleanText(q.en);
-              return {
-                ...q,
-                source: normalizeSource(q.source, en || ta),
-                ta,
-                en
-              };
-            });
+            QUESTION_BANK = parsed
+              .filter(q => !(q.cls === '10' && q.subject === 'Mathematics' && q.unit === '10_math_u2' && q.ex === 'Ex 2.1' && (q.en || '').includes('800')))
+              .map(q => {
+                const ta = cleanText(q.ta);
+                const en = cleanText(q.en);
+                return {
+                  ...q,
+                  source: normalizeSource(q.source, en || ta),
+                  ta,
+                  en
+                };
+              });
           } else {
             QUESTION_BANK = buildInitialBank();
           }
@@ -1516,7 +1517,7 @@
 
     function renderPaper() {
       const school = document.getElementById('inp-school').value || 'HINDU HIGHER SECONDARY SCHOOL';
-      const subschool = document.getElementById('inp-subschool').value || 'SINCE 1912';
+      const subschool = document.getElementById('inp-subschool').value.trim();
       const exam = document.getElementById('inp-exam').value || 'EXAMINATION';
       const time = document.getElementById('inp-time').value || '3.00 Hours';
       const cls = document.getElementById('sel-class').value;
@@ -1568,7 +1569,7 @@
             <div class="w-16 h-16 shrink-0">${getLogoHtml('w-16 h-16')}</div>
             <div class="text-center flex-1">
               <h2 class="text-lg sm:text-xl font-extrabold tracking-wide text-blue-950 uppercase">${school}</h2>
-              <p class="text-[11px] font-bold tracking-widest text-slate-600 uppercase">${subschool}</p>
+              ${subschool ? `<p class="text-[11px] font-bold tracking-widest text-slate-600 uppercase">${subschool}</p>` : ''}
               <p class="text-xs sm:text-sm font-bold text-slate-900 mt-1 uppercase">${exam}</p>
             </div>
             <div class="border-2 border-slate-900 px-2.5 py-1 text-xs font-extrabold tracking-wider shrink-0">
@@ -1783,9 +1784,54 @@
             <button type="button" onclick="addBankQuestionToPaper('${q.id}')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">
               + Add to Paper
             </button>
+            <button type="button" id="del-btn-${q.id}" onclick="deleteQuestionFromBank('${q.id}')" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold">
+              🗑 Delete
+            </button>
           </div>
         </div>
       `).join('') || '<p class="text-center text-xs text-slate-400 py-8">No questions match this filter.</p>';
+    }
+
+    let pendingDeleteId = null;
+    let pendingDeleteTimer = null;
+
+    async function deleteQuestionFromBank(id) {
+      const btn = document.getElementById(`del-btn-${id}`);
+      if (pendingDeleteId !== id) {
+        pendingDeleteId = id;
+        if (btn) {
+          btn.textContent = 'Confirm Delete?';
+          btn.className = 'px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow';
+        }
+        if (pendingDeleteTimer) clearTimeout(pendingDeleteTimer);
+        pendingDeleteTimer = setTimeout(() => {
+          pendingDeleteId = null;
+          renderBankTable();
+        }, 3500);
+        return;
+      }
+
+      pendingDeleteId = null;
+      if (pendingDeleteTimer) clearTimeout(pendingDeleteTimer);
+
+      QUESTION_BANK = QUESTION_BANK.filter(item => item.id !== id);
+      ACTIVE_PAPER.part1 = ACTIVE_PAPER.part1.filter(item => item.id !== id);
+      ACTIVE_PAPER.part2 = ACTIVE_PAPER.part2.filter(item => item.id !== id);
+      ACTIVE_PAPER.part3 = ACTIVE_PAPER.part3.filter(item => item.id !== id);
+      ACTIVE_PAPER.part4 = ACTIVE_PAPER.part4.filter(item => item.id !== id);
+
+      saveBank();
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from('questions').delete().eq('id', id);
+        } catch (e) {}
+      }
+
+      populateExercisesForSelectedUnits();
+      renderBankExercisePills();
+      renderBankTable();
+      renderPaper();
+      showToast('Question permanently deleted from Question Bank.');
     }
 
     async function convertQuestionMarks(id, newMarks) {
