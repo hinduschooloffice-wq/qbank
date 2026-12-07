@@ -932,6 +932,7 @@
         });
       };
 
+      // -------------------- CHAPTER 1: RELATIONS AND FUNCTIONS --------------------
       const ex16Mcqs = [
         { ta: 'n(A × B) = 6 மற்றும் A = {1, 3} எனில், n(B) ஆனது', en: 'If n(A × B) = 6 and A = {1, 3} then n(B) is', optionsTa: ['1', '2', '3', '6'], optionsEn: ['1', '2', '3', '6'], ans: '(c) / (இ) 3' },
         { ta: 'A = {a, b, p}, B = {2, 3}, C = {p, q, r, s} எனில், n[(A ∪ C) × B] ஆனது', en: 'A = {a, b, p}, B = {2, 3}, C = {p, q, r, s} then n[(A ∪ C) × B] is', optionsTa: ['8', '20', '12', '16'], optionsEn: ['8', '20', '12', '16'], ans: '(c) / (இ) 12' },
@@ -949,9 +950,9 @@
         { ta: 'g = {(1, 1), (2, 3), (3, 5), (4, 7)} என்ற சார்பானது g(x) = αx + β எனக் கொடுக்கப்பட்டால் α மற்றும் β-வின் மதிப்பானது', en: 'If g = {(1, 1), (2, 3), (3, 5), (4, 7)} is a function given by g(x) = αx + β then the values of α and β are', optionsTa: ['(-1, 2)', '(2, -1)', '(-1, -2)', '(1, 2)'], optionsEn: ['(-1, 2)', '(2, -1)', '(-1, -2)', '(1, 2)'], ans: '(b) / (ஆ) (2, -1)' },
         { ta: 'f(x) = (x + 1)³ - (x - 1)³ குறிப்பிடும் சார்பானது', en: 'f(x) = (x + 1)³ - (x - 1)³ represents a function which is', optionsTa: ['நேரிய சார்பு', 'ஒரு கனச் சார்பு', 'தலைகீழ்ச் சார்பு', 'இருபடிச் சார்பு'], optionsEn: ['linear', 'cubic', 'reciprocal', 'quadratic'], ans: '(d) / (ஈ) quadratic / இருபடிச் சார்பு' }
       ];
-      ex16Mcqs.forEach(m => pushQ({ ex: 'Ex 1.6 (MCQ)', source: 'bookback', marks: 1, ...m }));
+      ex16Mcqs.forEach(m => pushQ({ unit: '10_math_u1', ex: 'Ex 1.6 (MCQ)', source: 'bookback', marks: 1, ...m }));
 
-      const workedExamples = [
+      const workedExamplesCh1 = [
         { ex: 'Ex 1.1', marks: 2, en: 'Example 1.1: If A = {1, 3, 5} and B = {2, 3} then (i) find A × B and B × A. (ii) Is A × B = B × A? If not why?', ta: 'எடுத்துக்காட்டு 1.1: A = {1, 3, 5}, B = {2, 3} எனில் (i) A × B மற்றும் B × A-ஐக் காண்க. (ii) A × B = B × A ஆகுமா? இல்லையெனில் ஏன்?', ans: 'A×B={(1,2),(1,3),(3,2),(3,3),(5,2),(5,3)}; No' },
         { ex: 'Ex 1.1', marks: 2, en: 'Example 1.2: If A × B = {(3, 2), (3, 4), (5, 2), (5, 4)} then find A and B.', ta: 'எடுத்துக்காட்டு 1.2: A × B = {(3, 2), (3, 4), (5, 2), (5, 4)} எனில் A மற்றும் B-ஐக் காண்க.', ans: 'A = {3, 5}, B = {2, 4}' },
         { ex: 'Ex 1.1', marks: 5, en: 'Example 1.3: Let A = {x ∈ N | 1 < x < 4}, B = {x ∈ W | 0 ≤ x < 2} and C = {x ∈ N | x < 3}. Verify that A × (B ∪ C) = (A × B) ∪ (A × C).', ta: 'எடுத்துக்காட்டு 1.3: A = {x ∈ N | 1 < x < 4}, B = {x ∈ W | 0 ≤ x < 2} மற்றும் C = {x ∈ N | x < 3} எனில் A × (B ∪ C) = (A × B) ∪ (A × C) என்பதைச் சரிபார்க்க.', ans: 'Verified' },
@@ -964,9 +965,9 @@
         { ex: 'Ex 1.5', marks: 5, en: 'Example 1.23: If f(x) = 2x + 3, g(x) = 1 - 2x and h(x) = 3x. Prove that f ∘ (g ∘ h) = (f ∘ g) ∘ h.', ta: 'எடுத்துக்காட்டு 1.23: f(x) = 2x + 3, g(x) = 1 - 2x மற்றும் h(x) = 3x எனில் f ∘ (g ∘ h) = (f ∘ g) ∘ h என நிறுவுக.', ans: 'Both equal 5 - 12x' },
         { ex: 'Ex 1.5', marks: 5, en: 'Example 1.24: Find x if gff(x) = fgg(x), given f(x) = 3x + 1 and g(x) = x + 3.', ta: 'எடுத்துக்காட்டு 1.24: f(x) = 3x + 1 மற்றும் g(x) = x + 3 எனில் gff(x) = fgg(x) எனில் x-ஐக் காண்க.', ans: 'x = 2' }
       ];
-      workedExamples.forEach(q => pushQ({ ...q, source: 'bookback' }));
+      workedExamplesCh1.forEach(q => pushQ({ unit: '10_math_u1', ...q, source: 'bookback' }));
 
-      const bbExercises = [
+      const bbExercisesCh1 = [
         { ex: 'Ex 1.1', marks: 2, en: 'Find A × B, A × A and B × A for A = {2, -2, 3} and B = {1, -4}.', ta: 'A = {2, -2, 3} மற்றும் B = {1, -4} எனில் A × B, A × A மற்றும் B × A ஆகியவற்றைக் காண்க.', ans: 'A×B={(2,1),(2,-4),(-2,1),(-2,-4),(3,1),(3,-4)}' },
         { ex: 'Ex 1.1', marks: 2, en: 'Let A = {1, 2, 3} and B = {x | x is a prime number less than 10}. Find A × B and B × A.', ta: 'A = {1, 2, 3} மற்றும் B = {x | x என்பது 10-ஐ விடச் சிறிய பகா எண்} எனில் A × B மற்றும் B × A ஆகியவற்றைக் காண்க.', ans: 'B={2,3,5,7}' },
         { ex: 'Ex 1.1', marks: 2, en: 'If B × A = {(-2, 3), (-2, 4), (0, 3), (0, 4), (3, 3), (3, 4)} find A and B.', ta: 'B × A = {(-2, 3), (-2, 4), (0, 3), (0, 4), (3, 3), (3, 4)} எனில் A மற்றும் B ஆகியவற்றைக் காண்க.', ans: 'A = {3, 4}, B = {-2, 0, 3}' },
@@ -994,9 +995,9 @@
         { ex: 'Ex 1.4', marks: 8, en: 'Draw the graph of y = x² + 3x - 4 and hence use it to solve x² + 3x - 4 = 0.', ta: 'y = x² + 3x - 4-ன் வரைபடம் வரைந்து அதனைப் பயன்படுத்தி x² + 3x - 4 = 0 என்ற சமன்பாட்டைத் தீர்க்கவும்.', ans: 'x = -4, 1' },
         { ex: 'Ex 1.5', marks: 8, en: 'Construct a triangle similar to a given triangle PQR with its sides equal to 3/5 of the corresponding sides of the triangle PQR (scale factor 3/5 < 1).', ta: 'கொடுக்கப்பட்ட முக்கோணம் PQR-க்கு ஒத்த பக்கங்களின் விகிதம் 3/5 என அமையுமாறு ஒரு வடிவொத்த முக்கோணம் வரைக (அளவு காரணி 3/5 < 1).', ans: 'Geometric Construction' }
       ];
-      bbExercises.forEach(q => pushQ({ ...q, source: 'bookback' }));
+      bbExercisesCh1.forEach(q => pushQ({ unit: '10_math_u1', ...q, source: 'bookback' }));
 
-      const interiorHots = [
+      const interiorHotsCh1 = [
         { ex: 'Ex 1.1', marks: 1, en: 'If n(A) = 4 and n(B) = 5, then the number of elements in (A × B) ∩ (B × A) when A and B have 2 common elements is', ta: 'n(A) = 4, n(B) = 5 மற்றும் A, B ஆகியவற்றிற்கு 2 பொது உறுப்புகள் இருப்பின் (A × B) ∩ (B × A)-ல் உள்ள உறுப்புகளின் எண்ணிக்கை', optionsTa: ['2', '4', '9', '20'], optionsEn: ['2', '4', '9', '20'], ans: '(b) / (ஆ) 4' },
         { ex: 'Ex 1.1', marks: 2, en: 'If A × B = {(a, x), (a, y), (b, x), (b, y)}, find n(A × A) + n(B × B).', ta: 'A × B = {(a, x), (a, y), (b, x), (b, y)} எனில் n(A × A) + n(B × B)-ன் மதிப்பைக் காண்க.', ans: '4 + 4 = 8' },
         { ex: 'Ex 1.1', marks: 5, en: 'Let A = {x ∈ N | x² < 20}, B = {x ∈ W | 2x < 7} and C = {2, 4}. Verify that A × (B ∩ C) = (A × B) ∩ (A × C).', ta: 'A = {x ∈ N | x² < 20}, B = {x ∈ W | 2x < 7} மற்றும் C = {2, 4} எனில் A × (B ∩ C) = (A × B) ∩ (A × C) என்பதைச் சரிபார்க்க.', ans: 'Verified' },
@@ -1010,8 +1011,254 @@
         { ex: 'Ex 1.5', marks: 2, en: 'If f(x) = x² - 1 and g(x) = x - 2, find a if g(f(a)) = 1.', ta: 'f(x) = x² - 1 மற்றும் g(x) = x - 2 எனில் g(f(a)) = 1 எனில் a-ன் மதிப்பைக் காண்க.', ans: 'a = ±2' },
         { ex: 'Ex 1.5', marks: 5, en: 'If f(x) = (x - 1)/(x + 1), x ≠ -1, show that f(f(x)) = -1/x, provided x ≠ 0.', ta: 'f(x) = (x - 1)/(x + 1), x ≠ -1 எனில் f(f(x)) = -1/x (x ≠ 0) என நிறுவுக.', ans: 'Verified' }
       ];
-      interiorHots.forEach(q => pushQ({ ...q, source: 'interior' }));
+      interiorHotsCh1.forEach(q => pushQ({ unit: '10_math_u1', ...q, source: 'interior' }));
 
+      // -------------------- CHAPTER 2: NUMBERS AND SEQUENCES (FROM ATTACHED PDFS) --------------------
+      // Exercise 2.10 (15 Book Back MCQs)
+      const ex210Mcqs = [
+        {
+          en: "Euclid's division lemma states that for positive integers a and b, there exist unique integers q and r such that a = bq + r where r must satisfy.",
+          ta: "யூக்ளிடின் வகுத்தல் துணைத் தேற்றத்தின் படி, a மற்றும் b என்ற மிகை முழுக்களுக்கு, தனித்த மிகை முழுக்கள் q மற்றும் r, a = bq + r என்றவாறு அமையுமானால், இங்கு r ஆனது,",
+          optionsEn: ["1 < r < b", "0 < r < b", "0 ≤ r < b", "0 < r ≤ b"],
+          optionsTa: ["1 < r < b", "0 < r < b", "0 ≤ r < b", "0 < r ≤ b"],
+          ans: "(c) / (இ) 0 ≤ r < b"
+        },
+        {
+          en: "Using Euclid's division lemma, if the cube of any positive integer is divided by 9 then the possible remainders are",
+          ta: "யூக்ளிடின் வகுத்தல் துணைத் தேற்றத்தைப் பயன்படுத்தி, எந்த மிகை முழுவின் கனத்தையும் 9 ஆல் வகுக்கும் போது கிடைக்கும் மீதிகள்",
+          optionsEn: ["0, 1, 8", "1, 4, 8", "0, 1, 3", "1, 3, 5"],
+          optionsTa: ["0, 1, 8", "1, 4, 8", "0, 1, 3", "1, 3, 5"],
+          ans: "(a) / (அ) 0, 1, 8"
+        },
+        {
+          en: "If the HCF of 65 and 117 is expressible in the form of 65m - 117, then the value of m is",
+          ta: "65 மற்றும் 117-யின் மீ.பொ.வ-வை 65m - 117 என்ற வடிவில் எழுதும்போது, m-யின் மதிப்பு",
+          optionsEn: ["4", "2", "1", "3"],
+          optionsTa: ["4", "2", "1", "3"],
+          ans: "(b) / (ஆ) 2"
+        },
+        {
+          en: "The sum of the exponents of the prime factors in the prime factorization of 1729 is",
+          ta: "1729-ஐ பகாக் காரணிப்படுத்தும் போது, அந்தப் பகா எண்களின் அடுக்குகளின் கூடுதல்",
+          optionsEn: ["1", "2", "3", "4"],
+          optionsTa: ["1", "2", "3", "4"],
+          ans: "(c) / (இ) 3"
+        },
+        {
+          en: "The least number that is divisible by all the numbers from 1 to 10 (both inclusive) is",
+          ta: "1 முதல் 10 வரையுள்ள (இரண்டு எண்களும் உட்பட) அனைத்து எண்களாலும் வகுபடும் மிகச்சிறிய எண்",
+          optionsEn: ["2025", "5220", "5025", "2520"],
+          optionsTa: ["2025", "5220", "5025", "2520"],
+          ans: "(d) / (ஈ) 2520"
+        },
+        {
+          en: "7^(4k) ≡ _____ (mod 100)",
+          ta: "7^(4k) ≡ _____ (மட்டு 100)",
+          optionsEn: ["1", "2", "3", "4"],
+          optionsTa: ["1", "2", "3", "4"],
+          ans: "(a) / (அ) 1"
+        },
+        {
+          en: "Given F₁ = 1, F₂ = 3 and Fₙ = Fₙ₋₁ + Fₙ₋₂ then F₅ is",
+          ta: "F₁ = 1, F₂ = 3 மற்றும் Fₙ = Fₙ₋₁ + Fₙ₋₂ எனக் கொடுக்கப்படின் F₅ ஆனது",
+          optionsEn: ["3", "5", "8", "11"],
+          optionsTa: ["3", "5", "8", "11"],
+          ans: "(d) / (ஈ) 11"
+        },
+        {
+          en: "The first term of an arithmetic progression is unity and the common difference is 4. Which of the following will be a term of this A.P.",
+          ta: "ஒரு கூட்டுத் தொடர்வரிசையின் முதல் உறுப்பு 1 மற்றும் பொது வித்தியாசம் 4 எனில், பின்வரும் எண்களில் எது இந்தக் கூட்டுத் தொடர்வரிசையில் அமையும்?",
+          optionsEn: ["4551", "10091", "7881", "13531"],
+          optionsTa: ["4551", "10091", "7881", "13531"],
+          ans: "(c) / (இ) 7881"
+        },
+        {
+          en: "If 6 times of 6th term of an A.P. is equal to 7 times the 7th term, then the 13th term of the A.P. is",
+          ta: "ஒரு கூட்டுத் தொடர்வரிசையின் 6வது உறுப்பின் 6 மடங்கும் 7வது உறுப்பின் 7 மடங்கும் சமம் எனில், அக்கூட்டுத் தொடர்வரிசையின் 13-வது உறுப்பு",
+          optionsEn: ["0", "6", "7", "13"],
+          optionsTa: ["0", "6", "7", "13"],
+          ans: "(a) / (அ) 0"
+        },
+        {
+          en: "An A.P. consists of 31 terms. If its 16th term is m, then the sum of all the terms of this A.P. is",
+          ta: "ஒரு கூட்டுத் தொடர்வரிசையில் 31 உறுப்புகள் உள்ளன. அதன் 16-வது உறுப்பு m எனில், அந்தக் கூட்டுத் தொடர்வரிசையில் உள்ள எல்லா உறுப்புகளின் கூடுதல்.",
+          optionsEn: ["16 m", "62 m", "31 m", "(31/2) m"],
+          optionsTa: ["16 m", "62 m", "31 m", "(31/2) m"],
+          ans: "(c) / (இ) 31 m"
+        },
+        {
+          en: "In an A.P., the first term is 1 and the common difference is 4. How many terms of the A.P. must be taken for their sum to be equal to 120?",
+          ta: "ஒரு கூட்டுத் தொடர்வரிசையில் முதல் உறுப்பு 1 மற்றும் பொது வித்தியாசம் 4. இந்தக் கூட்டுத் தொடர்வரிசையின் எத்தனை உறுப்புகளைக் கூட்டினால் அதன் கூடுதல் 120 கிடைக்கும்?",
+          optionsEn: ["6", "7", "8", "9"],
+          optionsTa: ["6", "7", "8", "9"],
+          ans: "(c) / (இ) 8"
+        },
+        {
+          en: "If A = 2⁶⁵ and B = 2⁶⁴ + 2⁶³ + 2⁶² + ... + 2⁰ which of the following is true?",
+          ta: "A = 2⁶⁵ மற்றும் B = 2⁶⁴ + 2⁶³ + 2⁶² + ... + 2⁰ எனக் கொடுக்கப்பட்டுள்ளது. பின்வருவனவற்றில் எது உண்மை?",
+          optionsEn: ["B is 2⁶⁴ more than A", "A and B are equal", "B is larger than A by 1", "A is larger than B by 1"],
+          optionsTa: ["B ஆனது A ஐ விட 2⁶⁴ அதிகம்", "A மற்றும் B சமம்", "B ஆனது A ஐ விட 1 அதிகம்", "A ஆனது B ஐ விட 1 அதிகம்"],
+          ans: "(d) / (ஈ) A is larger than B by 1 / A ஆனது B ஐ விட 1 அதிகம்"
+        },
+        {
+          en: "The next term of the sequence 3/16, 1/8, 1/12, 1/18, ... is",
+          ta: "3/16, 1/8, 1/12, 1/18, ... என்ற தொடர்வரிசையின் அடுத்த உறுப்பு",
+          optionsEn: ["1/24", "1/27", "2/3", "1/81"],
+          optionsTa: ["1/24", "1/27", "2/3", "1/81"],
+          ans: "(b) / (ஆ) 1/27"
+        },
+        {
+          en: "If the sequence t₁, t₂, t₃, ... are in A.P. then the sequence t₆, t₁₂, t₁₈, ... is",
+          ta: "t₁, t₂, t₃, ... என்பது ஒரு கூட்டுத் தொடர்வரிசை எனில் t₆, t₁₂, t₁₈, ... என்பது",
+          optionsEn: ["a Geometric Progression", "an Arithmetic Progression", "neither an Arithmetic Progression nor a Geometric Progression", "a constant sequence"],
+          optionsTa: ["ஒரு பெருக்குத் தொடர்வரிசை", "ஒரு கூட்டுத் தொடர்வரிசை", "கூட்டுத் தொடர்வரிசையுமல்ல, பெருக்குத் தொடர்வரிசையுமல்ல", "ஒரு மாறிலித் தொடர்வரிசை"],
+          ans: "(b) / (ஆ) an Arithmetic Progression / ஒரு கூட்டுத் தொடர்வரிசை"
+        },
+        {
+          en: "The value of (1³ + 2³ + 3³ + ... + 15³) - (1 + 2 + 3 + ... + 15) is",
+          ta: "(1³ + 2³ + 3³ + ... + 15³) - (1 + 2 + 3 + ... + 15) -ன் மதிப்பு",
+          optionsEn: ["14400", "14200", "14280", "14520"],
+          optionsTa: ["14400", "14200", "14280", "14520"],
+          ans: "(c) / (இ) 14280"
+        }
+      ];
+      ex210Mcqs.forEach(m => pushQ({ unit: '10_math_u2', ex: 'Ex 2.10 (MCQ)', source: 'bookback', marks: 1, ...m }));
+
+      // Chapter 2 Worked Examples (Book Back)
+      const workedExamplesCh2 = [
+        { ex: 'Ex 2.1', marks: 2, en: 'Example 2.2: Find the quotient and remainder when a is divided by b in the following cases: (i) a = -12, b = 5 (ii) a = 17, b = -3 (iii) a = -19, b = -4.', ta: 'எடுத்துக்காட்டு 2.2: பின்வரும் ஒவ்வொன்றிலும் a-யை b ஆல் வகுக்கும்போது கிடைக்கும் ஈவு மற்றும் மீதியைக் காண்க: (i) a = -12, b = 5 (ii) a = 17, b = -3 (iii) a = -19, b = -4.', ans: '(i) q=-3, r=3 (ii) q=-5, r=2 (iii) q=5, r=1' },
+        { ex: 'Ex 2.1', marks: 2, en: 'Example 2.3: Show that the square of an odd integer is of the form 4q + 1, for some integer q.', ta: 'எடுத்துக்காட்டு 2.3: ஒற்றை முழுக்களின் வர்க்கமானது 4q + 1, (இங்கு q ஆனது முழுக்கள்) என்ற வடிவில் அமையும் எனக் காட்டுக.', ans: 'Proved: (2k+1)² = 4k(k+1) + 1 = 4q + 1' },
+        { ex: 'Ex 2.1', marks: 2, en: 'Example 2.4: If the Highest Common Factor of 210 and 55 is expressible in the form 55x - 325, find x.', ta: 'எடுத்துக்காட்டு 2.4: 210 மற்றும் 55 ஆகியவற்றின் மீப்பெரு பொது வகுத்தியை 55x - 325 என்ற வடிவில் எழுதினால் x-யின் மதிப்புக் காண்க.', ans: 'HCF = 5, x = 6' },
+        { ex: 'Ex 2.1', marks: 5, en: 'Example 2.5: Find the greatest number that will divide 445 and 572 leaving remainders 4 and 5 respectively.', ta: 'எடுத்துக்காட்டு 2.5: 445 மற்றும் 572-ஐ ஒரு குறிப்பிட்ட எண்ணால் வகுக்கும்போது முறையே மீதி 4 மற்றும் 5-ஐ தரக்கூடிய மிகப்பெரிய எண்ணைக் கண்டறிக.', ans: 'HCF(441, 567) = 63' },
+        { ex: 'Ex 2.1', marks: 5, en: 'Example 2.6: Find the HCF of 396, 504, 636.', ta: 'எடுத்துக்காட்டு 2.6: 396, 504, 636 ஆகியவற்றின் மீ.பொ.வ காண்க.', ans: '12' },
+        { ex: 'Ex 2.2', marks: 2, en: 'Example 2.8: Can the number 6ⁿ, n being a natural number end with the digit 5? Give reason for your answer.', ta: 'எடுத்துக்காட்டு 2.8: 6ⁿ ஆனது, n ஓர் இயல் எண் என்ற வடிவில் அமையும் எண்கள் 5 என்ற இலக்கத்தைக் கொண்டு முடியுமா? உனது விடைக்குக் காரணம் கூறுக.', ans: 'No, 6ⁿ is always even' },
+        { ex: 'Ex 2.2', marks: 2, en: 'Example 2.9: Is 7 × 5 × 3 × 2 + 3 a composite number? Justify your answer.', ta: 'எடுத்துக்காட்டு 2.9: 7 × 5 × 3 × 2 + 3 என்பது ஒரு பகு எண்ணா? உனது விடையை நியாயப்படுத்துக.', ans: 'Yes, 3 × 71' },
+        { ex: 'Ex 2.2', marks: 2, en: "Example 2.10: 'a' and 'b' are two positive integers such that aᵇ × bᵃ = 800. Find 'a' and 'b'.", ta: "எடுத்துக்காட்டு 2.10: aᵇ × bᵃ = 800 என்றவாறு அமையும் இரு மிகை முழுக்கள் 'a' மற்றும் 'b' ஐ காண்க.", ans: 'a = 2, b = 5 (or) a = 5, b = 2' },
+        { ex: 'Ex 2.3', marks: 2, en: 'Example 2.12: Determine the value of d such that 15 ≡ 3 (mod d).', ta: 'எடுத்துக்காட்டு 2.12: 15 ≡ 3 (மட்டு d) என்றவாறு அமையும் d-யின் மதிப்பைத் தீர்மானிக்க.', ans: 'd = 4, 6, 12' },
+        { ex: 'Ex 2.3', marks: 2, en: 'Example 2.13: Find the least positive value of x such that (i) 67 + x ≡ 1 (mod 4) (ii) 98 ≡ (x + 4) (mod 5).', ta: 'எடுத்துக்காட்டு 2.13: பின்வருவனவற்றிற்குப் பொருந்தக்கூடிய குறைந்தபட்ச மிகை x-ஐக் காண்க: (i) 67 + x ≡ 1 (மட்டு 4) (ii) 98 ≡ (x + 4) (மட்டு 5).', ans: '(i) x = 2 (ii) x = 4' },
+        { ex: 'Ex 2.3', marks: 2, en: 'Example 2.14: Solve 8x ≡ 1 (mod 11).', ta: 'எடுத்துக்காட்டு 2.14: தீர்க்க: 8x ≡ 1 (மட்டு 11).', ans: 'x = 7, 18, 29, 40, ...' },
+        { ex: 'Ex 2.3', marks: 2, en: 'Example 2.15: Compute x, such that 10⁴ ≡ x (mod 19).', ta: 'எடுத்துக்காட்டு 2.15: 10⁴ ≡ x (மட்டு 19) என்றவாறு அமையும் x மதிப்பைக் கணக்கிடுக.', ans: 'x = 6' },
+        { ex: 'Ex 2.3', marks: 2, en: 'Example 2.16: Find the number of integer solutions of 3x ≡ 1 (mod 15).', ta: 'எடுத்துக்காட்டு 2.16: 3x ≡ 1 (மட்டு 15) என்ற சமன்பாட்டிற்கு எத்தனை முழு எண் தீர்வுகள் உள்ளன எனக் காண்க.', ans: 'No integer solution' },
+        { ex: 'Ex 2.4', marks: 2, en: 'Example 2.21: The general term of a sequence is defined as aₙ = n(n + 3) if n ∈ N is odd; aₙ = n² + 1 if n ∈ N is even. Find the eleventh and eighteenth terms.', ta: 'எடுத்துக்காட்டு 2.21: ஒரு தொடர்வரிசையின் பொது உறுப்பு aₙ = n(n + 3) (n ஒற்றை எண்); aₙ = n² + 1 (n இரட்டை எண்) என வரையறுக்கப்படுகிறது. 11-வது உறுப்பு மற்றும் 18-வது உறுப்புக் காண்க.', ans: 'a₁₁ = 154, a₁₈ = 325' },
+        { ex: 'Ex 2.4', marks: 2, en: 'Example 2.22: Find the first five terms of the sequence a₁ = 1, a₂ = 1, aₙ = aₙ₋₁ / (aₙ₋₂ + 3); n ≥ 3, n ∈ N.', ta: 'எடுத்துக்காட்டு 2.22: a₁ = 1, a₂ = 1, aₙ = aₙ₋₁ / (aₙ₋₂ + 3); n ≥ 3, n ∈ N என்ற தொடர்வரிசையின் முதல் ஐந்து உறுப்புகளைக் காண்க.', ans: '1, 1, 1/4, 1/16, 1/52' },
+        { ex: 'Ex 2.5', marks: 2, en: 'Example 2.26: Find the number of terms in the A.P. 3, 6, 9, 12, ..., 111.', ta: 'எடுத்துக்காட்டு 2.26: 3, 6, 9, 12, ..., 111 என்ற கூட்டுத் தொடர்வரிசையில் உள்ள உறுப்புகளின் எண்ணிக்கையைக் காண்க.', ans: '37' },
+        { ex: 'Ex 2.5', marks: 2, en: 'Example 2.27: Determine the general term of an A.P. whose 7th term is -1 and 16th term is 17.', ta: 'எடுத்துக்காட்டு 2.27: ஒரு கூட்டுத் தொடர்வரிசையின் 7-வது உறுப்பு -1 மற்றும் 16-வது உறுப்பு 17 எனில், அதன் பொது உறுப்பைக் காண்க.', ans: 'tₙ = 2n - 15' },
+        { ex: 'Ex 2.5', marks: 5, en: 'Example 2.28: If lth, mth and nth terms of an A.P. are x, y, z respectively, then show that (i) x(m - n) + y(n - l) + z(l - m) = 0 (ii) (x - y)n + (y - z)l + (z - x)m = 0.', ta: 'எடுத்துக்காட்டு 2.28: ஒரு கூட்டுத் தொடர்வரிசையின் l, m மற்றும் n ஆவது உறுப்புகள் முறையே x, y மற்றும் z எனில், (i) x(m - n) + y(n - l) + z(l - m) = 0 (ii) (x - y)n + (y - z)l + (z - x)m = 0 என நிரூபிக்க.', ans: 'Proved' },
+        { ex: 'Ex 2.5', marks: 5, en: 'Example 2.29: In an A.P., sum of four consecutive terms is 28 and the sum of their squares is 276. Find the four numbers.', ta: 'எடுத்துக்காட்டு 2.29: ஒரு கூட்டுத் தொடர்வரிசையில் அடுத்தடுத்த நான்கு உறுப்புகளின் கூடுதல் 28 மற்றும் அவற்றின் வர்க்கங்களின் கூடுதல் 276. அந்த நான்கு எண்களைக் காண்க.', ans: '1, 5, 9 and 13' },
+        { ex: 'Ex 2.5', marks: 5, en: 'Example 2.30: A mother divides ₹207 into three parts such that the amount are in A.P. and gives it to her three children. The product of the two least amounts that the children had ₹4623. Find the amount received by each child.', ta: 'எடுத்துக்காட்டு 2.30: ஒரு தாய் தன்னிடம் உள்ள ₹207 ஐ கூட்டுத் தொடர்வரிசையில் அமையும் மூன்று பாகங்களாகப் பிரித்துத் தனது மூன்று குழந்தைகளுக்கும் கொடுக்க விரும்பினார். அவற்றில் இரு சிறிய தொகைகளின் பெருக்கற்பலன் ₹4623 ஆகும். ஒவ்வொரு குழந்தையும் பெறும் தொகையினைக் காண்க.', ans: '₹67, ₹69 and ₹71' },
+        { ex: 'Ex 2.6', marks: 2, en: 'Example 2.32: Find the sum of 0.40 + 0.43 + 0.46 + ... + 1.', ta: 'எடுத்துக்காட்டு 2.32: 0.40 + 0.43 + 0.46 + ... + 1 என்ற தொடரின் கூடுதல் காண்க.', ans: '14.7' },
+        { ex: 'Ex 2.6', marks: 2, en: 'Example 2.33: How many terms of the series 1 + 5 + 9 + ... must be taken so that their sum is 190?', ta: 'எடுத்துக்காட்டு 2.33: 1 + 5 + 9 + ... என்ற தொடரில் எத்தனை உறுப்புகளைக் கூட்டினால் கூடுதல் 190 கிடைக்கும்?', ans: 'n = 10' },
+        { ex: 'Ex 2.6', marks: 5, en: 'Example 2.34: The 13th term of an A.P. is 3 and the sum of first 13 terms is 234. Find the common difference and the sum of first 21 terms.', ta: 'எடுத்துக்காட்டு 2.34: ஒரு கூட்டுத் தொடர்வரிசையின் 13-வது உறுப்பு 3 மற்றும் முதல் 13 உறுப்புகளின் கூடுதல் 234 எனில், கூட்டுத் தொடர்வரிசையின் பொது வித்தியாசம் மற்றும் முதல் 21 உறுப்புகளின் கூடுதல் காண்க.', ans: 'd = -5/2, S₂₁ = 168' },
+        { ex: 'Ex 2.6', marks: 5, en: 'Example 2.36: Find the sum of all natural numbers between 300 and 600 which are divisible by 7.', ta: 'எடுத்துக்காட்டு 2.36: 300-க்கும் 600-க்கும் இடையே 7-ஆல் வகுபடும் அனைத்து இயல் எண்களின் கூடுதல் காண்க.', ans: '19264' },
+        { ex: 'Ex 2.6', marks: 5, en: "Example 2.38: The houses of a street are numbered from 1 to 49. Senthil's house is numbered such that the sum of numbers of the houses prior to Senthil's house is equal to the sum of numbers of the houses following Senthil's house. Find Senthil's house number?", ta: "எடுத்துக்காட்டு 2.38: ஒரு தெருவிலுள்ள வீடுகளுக்கு 1 முதல் 49 வரை தொடர்ச்சியாகக் கதவிலக்கம் வழங்கப்பட்டுள்ளது. செந்திலின் வீட்டிற்கு முன்னதாக உள்ள வீடுகளின் கதவிலக்கங்களின் கூட்டுத் தொகையானது செந்திலின் வீட்டிற்குப் பின்னதாக உள்ள வீடுகளின் கதவிலக்கங்களின் கூட்டுத்தொகைக்குச் சமம் எனில் செந்திலின் வீட்டுக் கதவிலக்கத்தைக் காண்க.", ans: '35' },
+        { ex: 'Ex 2.6', marks: 5, en: 'Example 2.39: The sum of first n, 2n and 3n terms of an A.P. are S₁, S₂ and S₃ respectively. Prove that S₃ = 3(S₂ - S₁).', ta: 'எடுத்துக்காட்டு 2.39: S₁, S₂ மற்றும் S₃ என்பன முறையே ஒரு கூட்டுத் தொடர்வரிசையின் முதல் n, 2n மற்றும் 3n உறுப்புகளின் கூடுதல் ஆகும். S₃ = 3(S₂ - S₁) என நிறுவுக.', ans: 'Proved' },
+        { ex: 'Ex 2.7', marks: 2, en: 'Example 2.43: In a Geometric progression, the 4th term is 8/9 and the 7th term is 64/243. Find the Geometric Progression.', ta: 'எடுத்துக்காட்டு 2.43: ஒரு பெருக்குத் தொடர்வரிசையின் 4-வது உறுப்பு 8/9 மற்றும் 7-வது உறுப்பு 64/243 எனில், அந்தப் பெருக்குத் தொடர்வரிசையைக் காண்க.', ans: '3, 2, 4/3, ...' },
+        { ex: 'Ex 2.7', marks: 5, en: 'Example 2.44: The product of three consecutive terms of a Geometric Progression is 343 and their sum is 91/3. Find the three terms.', ta: 'எடுத்துக்காட்டு 2.44: ஒரு பெருக்குத் தொடர்வரிசையின் அடுத்தடுத்த மூன்று உறுப்புகளின் பெருக்கற்பலன் 343 மற்றும் அவற்றின் கூடுதல் 91/3 எனில், அந்த மூன்று உறுப்புகளைக் காண்க.', ans: '7/3, 7, 21 (or) 21, 7, 7/3' },
+        { ex: 'Ex 2.8', marks: 2, en: 'Example 2.50: Find the rational form of the number 0.6666...', ta: 'எடுத்துக்காட்டு 2.50: 0.6666... என்ற எண்ணின் விகிதமுறு வடிவம் காண்க.', ans: '2/3' },
+        { ex: 'Ex 2.8', marks: 5, en: 'Example 2.51: Find the sum to n terms of the series 5 + 55 + 555 + ...', ta: 'எடுத்துக்காட்டு 2.51: 5 + 55 + 555 + ... என்ற தொடர்வரிசையின் முதல் n உறுப்புகளின் கூடுதல் காண்க.', ans: '50(10ⁿ - 1)/81 - 5n/9' },
+        { ex: 'Ex 2.8', marks: 5, en: 'Example 2.53: A person saved money every year, half as much as he could in the previous year. If he had totally saved ₹7875 in 6 years then how much did he save in the first year?', ta: 'எடுத்துக்காட்டு 2.53: ஒரு நபர் ஒவ்வோர் ஆண்டும் அதற்கு முந்தைய ஆண்டு சேமித்த தொகையில் பாதியைச் சேமிக்கிறார். 6 ஆண்டுகளில் அவர் ₹7875-ஐச் சேமிக்கிறார் எனில், முதல் ஆண்டில் அவர் சேமித்த தொகை எவ்வளவு?', ans: '₹4000' },
+        { ex: 'Ex 2.9', marks: 5, en: 'Example 2.56: Find the sum of (i) 1² + 2² + ... + 19² (ii) 5² + 10² + 15² + ... + 105² (iii) 15² + 16² + 17² + ... + 28².', ta: 'எடுத்துக்காட்டு 2.56: கூடுதல் காண்க: (i) 1² + 2² + ... + 19² (ii) 5² + 10² + 15² + ... + 105² (iii) 15² + 16² + 17² + ... + 28².', ans: '(i) 2470 (ii) 82775 (iii) 6699' },
+        { ex: 'Ex 2.9', marks: 5, en: 'Example 2.57: Find the sum of (i) 1³ + 2³ + 3³ + ... + 16³ (ii) 9³ + 10³ + ... + 21³.', ta: 'எடுத்துக்காட்டு 2.57: கூடுதல் காண்க: (i) 1³ + 2³ + 3³ + ... + 16³ (ii) 9³ + 10³ + ... + 21³.', ans: '(i) 18496 (ii) 52065' },
+        { ex: 'Ex 2.9', marks: 2, en: 'Example 2.58: If 1 + 2 + 3 + ... + n = 666 then find n.', ta: 'எடுத்துக்காட்டு 2.58: 1 + 2 + 3 + ... + n = 666 எனில், n-யின் மதிப்பு காண்க.', ans: 'n = 36' }
+      ];
+      workedExamplesCh2.forEach(q => pushQ({ unit: '10_math_u2', ...q, source: 'bookback' }));
+
+      // Chapter 2 Book Back Exercises (Ex 2.1 to Ex 2.9 & Unit Ex 2)
+      const bbExercisesCh2 = [
+        // Ex 2.1
+        { ex: 'Ex 2.1', marks: 2, en: 'Find all positive integers, when divided by 3 leaves remainder 2.', ta: '3 ஆல் வகுக்கும் போது மீதி 2-ஐத் தரக்கூடிய அனைத்து மிகை முழுக்களையும் காண்க.', ans: '2, 5, 8, 11, ... (3k + 2)' },
+        { ex: 'Ex 2.1', marks: 2, en: 'A man has 532 flower pots. He wants to arrange them in rows such that each row contains 21 flower pots. Find the number of completed rows and how many flower pots are left over.', ta: 'ஒரு நபரிடம் 532 பூந்தொட்டிகள் உள்ளன. அவர் வரிசைக்கு 21 பூந்தொட்டிகள் வீதம் அடுக்க விரும்பினார். எத்தனை வரிசைகள் முழுமை பெறும் எனவும் மற்றும் எத்தனை பூந்தொட்டிகள் மீதமிருக்கும் எனவும் காண்க.', ans: '25 completed rows, 7 flower pots left over' },
+        { ex: 'Ex 2.1', marks: 2, en: 'Prove that the product of two consecutive positive integers is divisible by 2.', ta: 'தொடர்ச்சியான இரு மிகை முழுக்களின் பெருக்கற்பலன் 2 ஆல் வகுபடும் என நிறுவுக.', ans: 'Proved' },
+        { ex: 'Ex 2.1', marks: 2, en: 'When the positive integers a, b and c are divided by 13, the respective remainders are 9, 7 and 10. Show that a + b + c is divisible by 13.', ta: 'a, b மற்றும் c என்ற மிகை முழுக்களை 13 ஆல் வகுக்கும்போது கிடைக்கும் மீதிகள் முறையே 9, 7 மற்றும் 10 எனில் a + b + c ஆனது 13 ஆல் வகுபடும் என நிரூபி.', ans: 'a+b+c = 13(q₁+q₂+q₃+2), divisible by 13' },
+        { ex: 'Ex 2.1', marks: 5, en: 'Use Euclid’s Division Algorithm to find the Highest Common Factor (HCF) of (i) 340 and 412 (ii) 867 and 255 (iii) 10224 and 9648 (iv) 84, 90 and 120.', ta: 'யூக்ளிடின் வகுத்தல் வழிமுறையைப் பயன்படுத்திப் பின்வருவனவற்றின் மீ.பொ.வ காண்க: (i) 340 மற்றும் 412 (ii) 867 மற்றும் 255 (iii) 10224 மற்றும் 9648 (iv) 84, 90 மற்றும் 120.', ans: '(i) 4 (ii) 51 (iii) 144 (iv) 6' },
+        { ex: 'Ex 2.1', marks: 2, en: 'Find the largest number which divides 1230 and 1926 leaving remainder 12 in each case.', ta: '1230 மற்றும் 1926 ஆகிய எண்களை வகுக்கும்போது மீதி 12-ஐத் தரக்கூடிய மிகப்பெரிய எண்ணைக் காண்க.', ans: 'HCF(1218, 1914) = 174' },
+        { ex: 'Ex 2.1', marks: 5, en: 'If d is the Highest Common Factor of 32 and 60, find x and y satisfying d = 32x + 60y.', ta: '32 மற்றும் 60 ஆகியவற்றின் மீப்பெரு பொது வகுத்தி d என்க. d = 32x + 60y எனில் x மற்றும் y என்ற முழுக்களைக் காண்க.', ans: 'd = 4, x = 2, y = -1' },
+        { ex: 'Ex 2.1', marks: 2, en: 'A positive integer when divided by 88 gives the remainder 61. What will be the remainder when the same number is divided by 11?', ta: 'ஒரு மிகை முழுவை 88 ஆல் வகுக்கும்போது மீதி 61 கிடைக்கிறது. அதே மிகை முழுவை 11 ஆல் வகுக்கும்போது கிடைக்கும் மீதியைக் காண்க.', ans: '6' },
+
+        // Ex 2.2
+        { ex: 'Ex 2.2', marks: 2, en: 'For what values of natural number n, 4ⁿ can end with the digit 6?', ta: 'n ஓர் இயல் எண் எனில், எந்த n மதிப்புகளுக்கு 4ⁿ ஆனது 6 என்ற இலக்கத்தைக் கொண்டு முடியும்?', ans: 'When n is even' },
+        { ex: 'Ex 2.2', marks: 2, en: 'Find the HCF of 252525 and 363636.', ta: '252525 மற்றும் 363636 என்ற எண்களின் மீ.பொ.வ காண்க.', ans: '10101' },
+        { ex: 'Ex 2.2', marks: 2, en: 'If 13824 = 2ᵃ × 3ᵇ then find a and b.', ta: '13824 = 2ᵃ × 3ᵇ எனில், a மற்றும் b-யின் மதிப்புக் காண்க.', ans: 'a = 9, b = 3' },
+        { ex: 'Ex 2.2', marks: 5, en: 'If p₁^(x₁) × p₂^(x₂) × p₃^(x₃) × p₄^(x₄) = 113400 where p₁, p₂, p₃, p₄ are primes in ascending order and x₁, x₂, x₃, x₄ are integers, find the value of p₁, p₂, p₃, p₄ and x₁, x₂, x₃, x₄.', ta: 'p₁^(x₁) × p₂^(x₂) × p₃^(x₃) × p₄^(x₄) = 113400 இங்கு, p₁, p₂, p₃, p₄ என்பன ஏறு வரிசையில் அமைந்த பகா எண்கள் மற்றும் x₁, x₂, x₃, x₄ என்பன முழுக்கள் எனில், p₁, p₂, p₃, p₄ மற்றும் x₁, x₂, x₃, x₄ ஆகியவற்றின் மதிப்புகளைக் காண்க.', ans: 'p₁=2, p₂=3, p₃=5, p₄=7; x₁=3, x₂=4, x₃=2, x₄=1' },
+        { ex: 'Ex 2.2', marks: 2, en: 'Find the LCM and HCF of 408 and 170 by applying the fundamental theorem of arithmetic.', ta: 'அடிப்படை எண்ணியல் தேற்றத்தைப் பயன்படுத்தி 408 மற்றும் 170 என்ற எண்களின் மீ.பொ.ம மற்றும் மீ.பொ.வ காண்க.', ans: 'HCF = 34, LCM = 2040' },
+        { ex: 'Ex 2.2', marks: 5, en: 'Find the greatest number consisting of 6 digits which is exactly divisible by 24, 15, 36?', ta: '24, 15, 36 ஆகிய எண்களால் மீதியின்றி வகுபடும் மிகப்பெரிய ஆறிலக்க எண்ணைக் காண்க.', ans: '999720' },
+        { ex: 'Ex 2.2', marks: 2, en: 'What is the smallest number that when divided by three numbers such as 35, 56 and 91 leaves remainder 7 in each case?', ta: '35, 56 மற்றும் 91 ஆல் வகுக்கும் போது மீதி 7 ஐத் தரக்கூடிய மிகச்சிறிய எண் எது?', ans: '3647' },
+
+        // Ex 2.3
+        { ex: 'Ex 2.3', marks: 5, en: 'Find the least positive value of x such that (i) 71 ≡ x (mod 8) (ii) 78 + x ≡ 3 (mod 5) (iii) 89 ≡ (x + 3) (mod 4) (iv) 96 ≡ x/7 (mod 5) (v) 5x ≡ 4 (mod 6).', ta: 'பின்வரும் சமன்பாடுகளை நிறைவு செய்யக்கூடிய குறைந்தபட்ச மிகை முழு x-ன் மதிப்பைக் காண்க: (i) 71 ≡ x (மட்டு 8) (ii) 78 + x ≡ 3 (மட்டு 5) (iii) 89 ≡ (x + 3) (மட்டு 4) (iv) 96 ≡ x/7 (மட்டு 5) (v) 5x ≡ 4 (மட்டு 6).', ans: '(i) 7 (ii) 0 / 5 (iii) 2 (iv) 7 (v) 2' },
+        { ex: 'Ex 2.3', marks: 2, en: 'If x is congruent to 13 modulo 17 then 7x - 3 is congruent to which number modulo 17?', ta: 'x ஆனது மட்டு 17-யின் கீழ் 13 உடன் ஒருங்கிசைவாக உள்ளது எனில், 7x - 3 ஆனது எந்த எண்ணுடன் ஒருங்கிசைவாக இருக்கும்?', ans: '3 (mod 17)' },
+        { ex: 'Ex 2.3', marks: 2, en: 'What is the time 100 hours after 7 a.m.?', ta: 'முற்பகல் 7 மணிக்கு 100 மணி நேரத்திற்குப் பிறகு நேரம் என்ன?', ans: '11 a.m.' },
+        { ex: 'Ex 2.3', marks: 2, en: 'Today is Tuesday. My uncle will come after 45 days. In which day my uncle will be coming?', ta: 'இன்று செவ்வாய் கிழமை, என்னுடைய மாமா 45 நாள்களுக்குப் பிறகு வருவதாகக் கூறியுள்ளார். என்னுடைய மாமா எந்தக் கிழமையில் வருவார்?', ans: 'Friday / வெள்ளிக்கிழமை' },
+        { ex: 'Ex 2.3', marks: 5, en: 'Prove that 2ⁿ + 6 × 9ⁿ is always divisible by 7 for any positive integer n.', ta: 'எந்த ஒரு மிகை முழு எண் n-ற்கும் 2ⁿ + 6 × 9ⁿ ஆனது 7 ஆல் வகுபடும் என நிறுவுக.', ans: 'Proved using modulo 7' },
+        { ex: 'Ex 2.3', marks: 2, en: 'Find the remainder when 2⁸¹ is divided by 17.', ta: '2⁸¹ ஐ 17 ஆல் வகுக்கும் போது கிடைக்கும் மீதி காண்க.', ans: '2' },
+
+        // Ex 2.4
+        { ex: 'Ex 2.4', marks: 2, en: 'Find the first four terms of the sequences whose nth terms are given by (i) aₙ = n³ - 2 (ii) aₙ = (-1)^(n+1) n(n + 1) (iii) aₙ = 2n² - 6.', ta: 'பின்வரும் n-வது உறுப்புகளைக் கொண்ட தொடர்வரிசைகளின் முதல் நான்கு உறுப்புகளைக் காண்க: (i) aₙ = n³ - 2 (ii) aₙ = (-1)^(n+1) n(n + 1) (iii) aₙ = 2n² - 6.', ans: '(i) -1, 6, 25, 62 (ii) 2, -6, 12, -20 (iii) -4, 2, 12, 26' },
+        { ex: 'Ex 2.4', marks: 2, en: 'Find a₈ and a₁₅ whose nth term is aₙ = (n² - 1)/(n + 3) if n is even; aₙ = n²/(2n + 1) if n is odd.', ta: 'aₙ = (n² - 1)/(n + 3) (n இரட்டை எண்); aₙ = n²/(2n + 1) (n ஒற்றை எண்) என்பது n-வது உறுப்பு எனில், a₈ மற்றும் a₁₅ காண்க.', ans: 'a₈ = 63/11, a₁₅ = 225/31' },
+        { ex: 'Ex 2.4', marks: 2, en: 'If a₁ = 1, a₂ = 1 and aₙ = 2aₙ₋₁ + aₙ₋₂, n ≥ 3, n ∈ N, then find the first six terms of the sequence.', ta: 'a₁ = 1, a₂ = 1 மற்றும் aₙ = 2aₙ₋₁ + aₙ₋₂, n ≥ 3, n ∈ N எனில், தொடர்வரிசையின் முதல் ஆறு உறுப்புகளைக் காண்க.', ans: '1, 1, 3, 7, 17, 41' },
+
+        // Ex 2.5
+        { ex: 'Ex 2.5', marks: 2, en: 'Find the 19th term of an A.P. -11, -15, -19, ...', ta: '-11, -15, -19, ... என்ற கூட்டுத் தொடர்வரிசையின் 19-வது உறுப்பைக் காண்க.', ans: '-83' },
+        { ex: 'Ex 2.5', marks: 2, en: 'Which term of an A.P. 16, 11, 6, 1, ... is -54?', ta: '16, 11, 6, 1, ... என்ற கூட்டுத் தொடர்வரிசையில் -54 என்பது எத்தனையாவது உறுப்பு?', ans: '15th term' },
+        { ex: 'Ex 2.5', marks: 2, en: 'Find the middle term(s) of an A.P. 9, 15, 21, 27, ..., 183.', ta: '9, 15, 21, 27, ..., 183 என்ற கூட்டுத் தொடர்வரிசையின் நடு உறுப்புகளைக் காண்க.', ans: '93, 99' },
+        { ex: 'Ex 2.5', marks: 5, en: 'If nine times ninth term is equal to the fifteen times fifteenth term, show that six times twenty fourth term is zero.', ta: 'ஒரு கூட்டுத் தொடர்வரிசையின் ஒன்பதாவது உறுப்பின் ஒன்பது மடங்கும், பதினைந்தாவது உறுப்பின் பதினைந்து மடங்கும் சமம் எனில் இருபத்து நான்காவது உறுப்பின் ஆறு மடங்கானது பூச்சியம் என நிறுவுக.', ans: 'Proved: 6 t₂₄ = 0' },
+        { ex: 'Ex 2.5', marks: 2, en: 'If 3 + k, 18 - k, 5k + 1 are in A.P. then find k.', ta: '3 + k, 18 - k, 5k + 1 என்பவை ஒரு கூட்டுத் தொடர்வரிசையில் உள்ளன எனில், k-யின் மதிப்புக் காண்க.', ans: 'k = 3' },
+        { ex: 'Ex 2.5', marks: 5, en: 'The sum of three consecutive terms that are in A.P. is 27 and their product is 288. Find the three terms.', ta: 'ஒரு கூட்டுத் தொடர்வரிசையில் அமைந்த அடுத்தடுத்த மூன்று உறுப்புகளின் கூடுதல் 27 மற்றும் அவற்றின் பெருக்கற்பலன் 288 எனில், அந்த மூன்று உறுப்புகளைக் காண்க.', ans: '2, 9, 16 (or) 16, 9, 2' },
+        { ex: 'Ex 2.5', marks: 5, en: 'The ratio of 6th and 8th term of an A.P. is 7:9. Find the ratio of 9th term to 13th term.', ta: 'ஒரு கூட்டுத் தொடர்வரிசையின் 6-வது மற்றும் 8-வது உறுப்புகளின் விகிதம் 7:9 எனில், 9-வது மற்றும் 13-வது உறுப்புகளின் விகிதம் காண்க.', ans: '5 : 7' },
+        { ex: 'Ex 2.5', marks: 5, en: 'In a winter season let us take the temperature of Ooty from Monday to Friday to be in A.P. The sum of temperatures from Monday to Wednesday is 0° C and the sum of the temperatures from Wednesday to Friday is 18° C. Find the temperature on each of the five days.', ta: 'ஒரு குளிர்காலத்தில் திங்கள்கிழமை முதல் வெள்ளிக்கிழமை வரை ஊட்டியின் வெப்பநிலை கூட்டுத் தொடர்வரிசையில் உள்ளன. திங்கள் கிழமை முதல் புதன்கிழமை வரை உள்ள வெப்பநிலைகளின் கூடுதல் 0°C மற்றும் புதன்கிழமை முதல் வெள்ளிக்கிழமை வரை உள்ள வெப்பநிலைகளின் கூடுதல் 18°C எனில், ஐந்து நாள்களின் வெப்பநிலைகளைக் காண்க.', ans: '-3°C, 0°C, 3°C, 6°C, 9°C' },
+
+        // Ex 2.6
+        { ex: 'Ex 2.6', marks: 2, en: 'How many consecutive odd integers beginning with 5 will sum to 480?', ta: '5-லிருந்து தொடங்கி எத்தனை தொடர்ச்சியான ஒற்றை முழுக்களைக் கூட்டினால் கூடுதல் 480 கிடைக்கும்?', ans: '20' },
+        { ex: 'Ex 2.6', marks: 2, en: 'Find the sum of first 28 terms of an A.P. whose nth term is 4n - 3.', ta: 'ஒரு கூட்டுத் தொடர்வரிசையின் n-வது உறுப்பு 4n - 3 எனில், அதன் முதல் 28 உறுப்புகளின் கூடுதல் காண்க.', ans: '1540' },
+        { ex: 'Ex 2.6', marks: 5, en: 'The 104th term and 4th term of an A.P. are 125 and 0. Find the sum of first 35 terms.', ta: 'ஒரு கூட்டுத் தொடர்வரிசையின் 104-வது உறுப்பு மற்றும் 4-வது உறுப்புகள் முறையே 125 மற்றும் 0. அத்தொடர்வரிசையின் முதல் 35 உறுப்புகளின் கூடுதல் காண்க.', ans: '1225' },
+        { ex: 'Ex 2.6', marks: 5, en: 'Find the sum of all natural numbers between 602 and 902 which are not divisible by 4.', ta: '602-க்கும் 902-க்கும் இடையே 4 ஆல் வகுபடாத இயல் எண்களின் கூடுதல் காண்க.', ans: '168924' },
+        { ex: 'Ex 2.6', marks: 5, en: 'Raghu wish to buy a laptop. He can buy it by paying ₹40,000 cash or by giving it in 10 installments as ₹4800 in the first month, ₹4750 in the second month, ₹4700 in the third month and so on. Find (i) total amount paid in 10 installments (ii) how much extra amount that he has to pay than the cost?', ta: 'இரகு ஒரு மடிக்கணினி வாங்க விரும்புகிறார். அவர் அதற்கான தொகையான ₹40,000-ஐ உடனடியாக பணமாகவும் செலுத்தலாம் அல்லது 10 மாதத் தவணைகளில் முதல் தவணை ₹4800, இரண்டாம் தவணை ₹4750, மூன்றாம் தவணை ₹4700 என்ற அடிப்படையிலும் செலுத்தலாம். (i) 10 மாதத் தவணைகளில் அவர் செலுத்திய மொத்தத் தொகை (ii) அவர் அசலைக் காட்டிலும் கூடுதலாகச் செலுத்திய தொகை ஆகியவற்றைக் காண்க.', ans: '(i) ₹45,750 (ii) ₹5,750' },
+        { ex: 'Ex 2.6', marks: 5, en: 'If S₁, S₂, S₃, ..., Sₘ are the sums of n terms of m A.P.’s whose first terms are 1, 2, 3, ..., m and whose common differences are 1, 3, 5, ..., (2m - 1) respectively, then show that S₁ + S₂ + S₃ + ... + Sₘ = ½ mn(mn + 1).', ta: 'S₁, S₂, S₃, ..., Sₘ என்பன m வெவ்வேறு கூட்டுத் தொடர்வரிசைகளின் n உறுப்புகளின் கூடுதலாகும். முதல் உறுப்புகள் 1, 2, 3, ..., m மற்றும் பொது வித்தியாசங்கள் 1, 3, 5, ..., (2m - 1) என அமைந்தால் S₁ + S₂ + S₃ + ... + Sₘ = ½ mn(mn + 1) என நிறுவுக.', ans: 'Proved' },
+
+        // Ex 2.7
+        { ex: 'Ex 2.7', marks: 2, en: 'In a G.P. 729, 243, 81, ... find t₇.', ta: '729, 243, 81, ... என்ற பெருக்குத் தொடர்வரிசையின் 7-வது உறுப்பைக் காண்க.', ans: '1' },
+        { ex: 'Ex 2.7', marks: 2, en: 'Find x so that x + 6, x + 12 and x + 15 are consecutive terms of a Geometric Progression.', ta: 'x + 6, x + 12 மற்றும் x + 15 என்பன ஒரு பெருக்குத் தொடர்வரிசையின் தொடர்ச்சியான மூன்று உறுப்புகள் எனில், x-யின் மதிப்பைக் காண்க.', ans: 'x = -18' },
+        { ex: 'Ex 2.7', marks: 5, en: 'In a G.P. the 9th term is 32805 and 6th term is 1215. Find the 12th term.', ta: 'ஒரு பெருக்குத் தொடர்வரிசையின் 9-வது உறுப்பு 32805 மற்றும் 6-வது உறுப்பு 1215 எனில், 12-வது உறுப்பைக் காண்க.', ans: '885735' },
+        { ex: 'Ex 2.7', marks: 5, en: 'In a G.P. the product of three consecutive terms is 27 and the sum of the product of two terms taken at a time is 57/2. Find the three terms.', ta: 'ஒரு பெருக்குத் தொடர்வரிசையில் அடுத்தடுத்த மூன்று உறுப்புகளின் பெருக்கற்பலன் 27 மற்றும் அவைகளில் இரண்டிரண்டு உறுப்புகளின் பெருக்கற்பலனின் கூடுதல் 57/2 எனில், அந்த மூன்று உறுப்புகளைக் காண்க.', ans: '6, 3, 3/2 (or) 3/2, 3, 6' },
+        { ex: 'Ex 2.7', marks: 5, en: 'If a, b, c are three consecutive terms of an A.P. and x, y, z are three consecutive terms of a G.P. then prove that x^(b-c) × y^(c-a) × z^(a-b) = 1.', ta: 'a, b, c என்பன ஒரு கூட்டுத் தொடர்வரிசையில் உள்ள மூன்று அடுத்தடுத்த உறுப்புகள் மற்றும் x, y, z என்பன ஒரு பெருக்குத் தொடர்வரிசையின் மூன்று அடுத்தடுத்த உறுப்புகள் எனில் x^(b-c) × y^(c-a) × z^(a-b) = 1 என நிறுவுக.', ans: 'Proved' },
+
+        // Ex 2.8
+        { ex: 'Ex 2.8', marks: 2, en: 'Find the sum to infinity of (i) 9 + 3 + 1 + ... (ii) 21 + 14 + 28/3 + ...', ta: 'பின்வரும் முடிவுறா தொடர்களின் கூடுதல் காண்க: (i) 9 + 3 + 1 + ... (ii) 21 + 14 + 28/3 + ...', ans: '(i) 27/2 (ii) 63' },
+        { ex: 'Ex 2.8', marks: 2, en: 'If the first term of an infinite G.P. is 8 and its sum to infinity is 32/3 then find the common ratio.', ta: 'ஒரு முடிவுறா பெருக்குத் தொடரின் முதல் உறுப்பு 8 மற்றும் முடிவுறா உறுப்புகள் வரை கூடுதல் 32/3 எனில் அதன் பொது விகிதம் காண்க.', ans: 'r = 1/4' },
+        { ex: 'Ex 2.8', marks: 5, en: 'Find the sum to n terms of the series (i) 0.4 + 0.44 + 0.444 + ... to n terms (ii) 3 + 33 + 333 + ... to n terms.', ta: 'பின்வரும் தொடர்களின் n உறுப்புகள் வரை கூடுதல் காண்க: (i) 0.4 + 0.44 + 0.444 + ... n உறுப்புகள் வரை (ii) 3 + 33 + 333 + ... n உறுப்புகள் வரை.', ans: '(i) 4n/9 - 4(1 - 0.1ⁿ)/81 (ii) 10(10ⁿ - 1)/27 - n/3' },
+        { ex: 'Ex 2.8', marks: 5, en: 'Kumar writes a letter to four of his friends. He asks each one of them to copy the letter and mail to four different persons with the instruction that they continue the process similarly. Assuming that the process is unaltered and it costs ₹2 to mail one letter, find the amount spent on postage when 8th set of letters is mailed.', ta: 'குமார் தனது நான்கு நண்பர்களுக்கு கடிதம் எழுதுகிறார். மேலும் தனது நண்பர்களை அவர்கள் ஒவ்வொருவரும் நான்கு வெவ்வேறு நண்பர்களுக்குக் கடிதம் எழுதுமாறும் மற்றும் இந்தச் செயல்முறையைத் தொடருமாறும் கூறுகிறார். ஒரு கடிதத்திற்கான செலவு ₹2 எனில் 8 நிலைகள் வரை கடிதங்கள் அனுப்புவதற்கு ஆகும் மொத்தச் செலவைக் காண்க.', ans: '₹1,74,760' },
+        { ex: 'Ex 2.8', marks: 5, en: 'If Sₙ = (x + y) + (x² + xy + y²) + (x³ + x²y + xy² + y³) + ... n terms then prove that (x - y)Sₙ = [ x²(xⁿ - 1)/(x - 1) - y²(yⁿ - 1)/(y - 1) ].', ta: 'Sₙ = (x + y) + (x² + xy + y²) + (x³ + x²y + xy² + y³) + ... n உறுப்புகள் எனில் (x - y)Sₙ = [ x²(xⁿ - 1)/(x - 1) - y²(yⁿ - 1)/(y - 1) ] என நிறுவுக.', ans: 'Proved' },
+
+        // Ex 2.9
+        { ex: 'Ex 2.9', marks: 2, en: 'If 1 + 2 + 3 + ... + k = 325, then find 1³ + 2³ + 3³ + ... + k³.', ta: '1 + 2 + 3 + ... + k = 325 எனில் 1³ + 2³ + 3³ + ... + k³-ன் மதிப்பு காண்க.', ans: '105625' },
+        { ex: 'Ex 2.9', marks: 2, en: 'If 1³ + 2³ + 3³ + ... + k³ = 44100 then find 1 + 2 + 3 + ... + k.', ta: '1³ + 2³ + 3³ + ... + k³ = 44100 எனில், 1 + 2 + 3 + ... + k யின் மதிப்பு காண்க.', ans: '210' },
+        { ex: 'Ex 2.9', marks: 2, en: 'The sum of the cubes of the first n natural numbers is 2025, then find the value of n.', ta: 'முதல் n இயல் எண்களின் கனங்களின் கூடுதல் 2025 எனில் n-யின் மதிப்பு காண்க.', ans: 'n = 9' },
+        { ex: 'Ex 2.9', marks: 5, en: 'Rekha has 15 square colour papers of sizes 10 cm, 11 cm, 12 cm, ..., 24 cm. How much area can be decorated with these colour papers?', ta: 'ரேகாவிடம் 10 செ.மீ, 11 செ.மீ, 12 செ.மீ, ..., 24 செ.மீ என்ற பக்க அளவுள்ள 15 சதுர வடிவ வண்ணக் காகிதங்கள் உள்ளன. இந்த வண்ணக் காகிதங்களைக் கொண்டு எவ்வளவு பரப்பை அடைத்து அலங்கரிக்க முடியும்?', ans: '4615 cm²' },
+        { ex: 'Ex 2.9', marks: 5, en: 'Find the sum of the series (2³ - 1³) + (4³ - 3³) + (6³ - 5³) + ... to (i) n terms (ii) 8 terms.', ta: '(2³ - 1³) + (4³ - 3³) + (6³ - 5³) + ... என்ற தொடரின் (i) n உறுப்புகள் வரை (ii) 8 உறுப்புகள் வரை கூடுதல் காண்க.', ans: '(i) n(4n² + 3n - 1)/2 (ii) 1116' },
+
+        // Unit Exercise 2
+        { ex: 'Unit Ex 2', marks: 2, en: 'Prove that n² - n is divisible by 2 for every positive integer n.', ta: 'எந்தவொரு மிகை முழு n-ற்கும் n² - n ஆனது 2 ஆல் வகுபடும் என நிறுவுக.', ans: 'n(n - 1) is a product of two consecutive integers' },
+        { ex: 'Unit Ex 2', marks: 5, en: 'If (m + 1)th term of an A.P. is twice the (n + 1)th term, then prove that (3m + 1)th term is twice the (m + n + 1)th term.', ta: 'ஒரு கூட்டுத் தொடர்வரிசையின் (m + 1)-வது உறுப்பானது (n + 1)-வது உறுப்பின் இரு மடங்கு எனில், (3m + 1)-வது உறுப்பானது (m + n + 1)-வது உறுப்பின் இரு மடங்கு என நிறுவுக.', ans: 'Proved' },
+        { ex: 'Unit Ex 2', marks: 2, en: 'Find the 12th term from the last term of the A.P. -2, -4, -6, ..., -100.', ta: '-2, -4, -6, ..., -100 என்ற கூட்டுத் தொடர்வரிசையில் இறுதி உறுப்பிலிருந்து 12-வது உறுப்பைக் காண்க.', ans: '-78' },
+        { ex: 'Unit Ex 2', marks: 5, en: 'Find the G.P. in which the 2nd term is √6 and the 6th term is 9√6.', ta: '2-வது உறுப்பு √6 மற்றும் 6-வது உறுப்பு 9√6 ஆக உடைய பெருக்குத் தொடர்வரிசையைக் காண்க.', ans: '√2, √6, 3√2, ...' }
+      ];
+      bbExercisesCh2.forEach(q => pushQ({ unit: '10_math_u2', ...q, source: 'bookback' }));
+
+      // Chapter 2 Interior / Additional / Creative Questions
+      const interiorHotsCh2 = [
+        { ex: 'Ex 2.1', marks: 1, en: 'If a and b are two positive integers where a = 14b, then the HCF of a and b is', ta: 'a மற்றும் b என்பன இரு மிகை முழுக்கள் மற்றும் a = 14b எனில், a மற்றும் b-யின் மீ.பொ.வ', optionsEn: ['1', 'b', '14', 'a'], optionsTa: ['1', 'b', '14', 'a'], ans: '(b) / (ஆ) b' },
+        { ex: 'Ex 2.2', marks: 1, en: 'If p and q are two distinct prime numbers, then their LCM is', ta: 'p மற்றும் q என்பன இரு வெவ்வேறு பகா எண்கள் எனில் அவற்றின் மீ.பொ.ம', optionsEn: ['1', 'p', 'q', 'pq'], optionsTa: ['1', 'p', 'q', 'pq'], ans: '(d) / (ஈ) pq' },
+        { ex: 'Ex 2.3', marks: 1, en: 'The remainder when 7 × 13 × 19 × 23 × 29 × 31 is divided by 6 is', ta: '7 × 13 × 19 × 23 × 29 × 31 என்ற எண்ணை 6 ஆல் வகுக்கக் கிடைக்கும் மீதி', optionsEn: ['0', '1', '3', '5'], optionsTa: ['0', '1', '3', '5'], ans: '(b) / (ஆ) 1' },
+        { ex: 'Ex 2.5', marks: 1, en: 'If tₙ is the nth term of an A.P., then t₂ₙ - tₙ is equal to', ta: 'tₙ என்பது ஒரு கூட்டுத் தொடர்வரிசையின் n-வது உறுப்பு எனில், t₂ₙ - tₙ-யின் மதிப்பு', optionsEn: ['nd', '2nd', '(n - 1)d', 'a + nd'], optionsTa: ['nd', '2nd', '(n - 1)d', 'a + nd'], ans: '(a) / (அ) nd' },
+        { ex: 'Ex 2.8', marks: 1, en: 'The value of r such that 1 + r + r² + r³ + ... = 3/4 is', ta: '1 + r + r² + r³ + ... = 3/4 என்றவாறு அமையும் r-ன் மதிப்பு', optionsEn: ['1/3', '-1/3', '1/4', '-1/4'], optionsTa: ['1/3', '-1/3', '1/4', '-1/4'], ans: '(b) / (ஆ) -1/3' },
+        { ex: 'Ex 2.2', marks: 2, en: 'Find the 4-digit PIN number pqrs of an ATM card such that p² × q¹ × r⁴ × s³ = 3,15,000.', ta: 'p² × q¹ × r⁴ × s³ = 3,15,000 எனுமாறு அமையும் pqrs என்ற நான்கு இலக்க ATM அட்டையின் இரகசிய எண்ணைக் காண்க.', ans: '3752 (p=3, q=7, r=5, s=2)' },
+        { ex: 'Ex 2.5', marks: 2, en: 'If tₙ is the nth term of an A.P., then find the value of tₙ₊₁ - tₙ₋₁.', ta: 'tₙ என்பது ஒரு கூட்டுத் தொடர்வரிசையின் n-வது உறுப்பு எனில், tₙ₊₁ - tₙ₋₁-யின் மதிப்பு காண்க.', ans: '2d' },
+        { ex: 'Ex 2.6', marks: 5, en: 'If the sum of first n terms of an A.P. is 3n² + 5n and its mth term is 164, find the value of m.', ta: 'ஒரு கூட்டுத் தொடர்வரிசையின் முதல் n உறுப்புகளின் கூடுதல் 3n² + 5n மற்றும் m-வது உறுப்பு 164 எனில் m-யின் மதிப்பு காண்க.', ans: 'm = 27' },
+        { ex: 'Ex 2.7', marks: 5, en: 'Split 64 into three parts such that the numbers are in G.P. and their sum is 14.', ta: '64 என்ற எண்ணைப் பெருக்குத் தொடர்வரிசையில் அமைந்த மூன்று எண்களின் பெருக்கற்பலனாகவும் அவற்றின் கூடுதல் 14 ஆகவும் அமையுமாறு பிரிக்கவும்.', ans: '2, 4, 8 (or) 8, 4, 2' }
+      ];
+      interiorHotsCh2.forEach(q => pushQ({ unit: '10_math_u2', ...q, source: 'interior' }));
+
+      // -------------------- OTHER SUBJECTS / CLASS 12 STARTERS --------------------
       pushQ({ cls: '10', subject: 'Science', unit: '10_sci_u1', ex: 'Unit 1', source: 'bookback', marks: 1, ta: 'நிலைமம் என்பது எதனைச் சார்ந்தது?', en: 'Inertia of a body depends on :', optionsTa: ['பொருளின் எடை', 'கோளின் ஈர்ப்பு முடுக்கம்', 'பொருளின் நிறை', '(அ) மற்றும் (ஆ)'], optionsEn: ['weight of the object', 'acceleration due to gravity', 'mass of the object', 'Both (a) and (b)'], ans: '(c) / (இ) mass of the object / பொருளின் நிறை' });
       pushQ({ cls: '10', subject: 'Social Science', unit: '10_soc_u1', ex: 'Unit 1', source: 'bookback', marks: 2, ta: 'முதல் உலகப் போருக்கான உடனடிக் காரணம் யாது?', en: 'What was the immediate cause of the First World War?', ans: 'Assassination of Archduke Franz Ferdinand' });
       pushQ({ cls: '10', subject: 'Tamil', unit: '10_tam_u1', ex: 'இயல் 1', source: 'bookback', marks: 2, ta: '‘நற்றமிழே’ எனப் பாவலரேறு பெருஞ்சித்திரனார் போற்றக் காரணம் யாது?', en: 'Write a short note on Tamil language heritage.', ans: 'சங்க இலக்கியப் பெருமை' });
@@ -1022,12 +1269,13 @@
     }
 
     function loadBank() {
+      const defaults = buildInitialBank();
       try {
         const saved = localStorage.getItem('hhss_tn_qbank_v4');
         if (saved) {
           const parsed = JSON.parse(saved);
           if (Array.isArray(parsed) && parsed.length > 20) {
-            QUESTION_BANK = parsed
+            const sanitized = parsed
               .filter(q => !(q.cls === '10' && q.subject === 'Mathematics' && q.unit === '10_math_u2' && q.ex === 'Ex 2.1' && (q.en || '').includes('800')))
               .map(q => {
                 const ta = cleanText(q.ta);
@@ -1039,14 +1287,24 @@
                   en
                 };
               });
+
+            // Auto-merge Chapter 2 bank if user had an earlier localStorage snapshot with only Chapter 1
+            const hasCh2 = sanitized.some(q => q.cls === '10' && q.subject === 'Mathematics' && q.unit === '10_math_u2');
+            if (!hasCh2) {
+              const ch2Defaults = defaults.filter(q => q.unit === '10_math_u2');
+              QUESTION_BANK = [...sanitized, ...ch2Defaults];
+              saveBank();
+            } else {
+              QUESTION_BANK = sanitized;
+            }
           } else {
-            QUESTION_BANK = buildInitialBank();
+            QUESTION_BANK = defaults;
           }
         } else {
-          QUESTION_BANK = buildInitialBank();
+          QUESTION_BANK = defaults;
         }
       } catch (e) {
-        QUESTION_BANK = buildInitialBank();
+        QUESTION_BANK = defaults;
       }
       document.getElementById('bank-count-badge').textContent = QUESTION_BANK.length;
     }
@@ -1718,7 +1976,7 @@
     function renderBankExercisePills() {
       const cls = document.getElementById('sel-class').value;
       const subj = document.getElementById('sel-subject').value;
-      const exList = Array.from(new Set(QUESTION_BANK.filter(q => q.cls === cls && q.subject === subj).map(q => q.ex)));
+      const exList = Array.from(new Set(QUESTION_BANK.filter(q => q.cls === cls && q.subject === subj && (selectedUnits.size === 0 || selectedUnits.has(q.unit))).map(q => q.ex)));
       const pills = ['ALL', ...exList];
 
       document.getElementById('bank-ex-pills').innerHTML = pills.map(ex => {
@@ -1746,6 +2004,7 @@
 
       const filtered = QUESTION_BANK.filter(q => {
         if (q.cls !== cls || q.subject !== subj) return false;
+        if (selectedUnits.size > 0 && !selectedUnits.has(q.unit)) return false;
         if (bankActiveExPill !== 'ALL' && q.ex !== bankActiveExPill) return false;
         if (marksFilter !== 'all' && String(q.marks) !== marksFilter) return false;
         if (sourceFilter !== 'all' && q.source !== sourceFilter) return false;
