@@ -16,6 +16,50 @@
     .paper-font {
       font-family: 'Noto Serif Tamil', 'Times New Roman', 'Noto Serif', Georgia, serif;
     }
+    .math-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 2px;
+      line-height: 1.1;
+      font-size: 0.9em;
+    }
+    .math-frac-num {
+      border-bottom: 1px solid currentColor;
+      padding: 0 3px 1px;
+    }
+    .math-frac-den {
+      padding: 1px 3px 0;
+    }
+    .math-cases {
+      display: inline-flex;
+      align-items: stretch;
+      vertical-align: middle;
+      margin: 2px 4px;
+    }
+    .math-cases-brace {
+      font-size: 2.4em;
+      line-height: 1;
+      font-weight: 300;
+      margin-right: 4px;
+      display: flex;
+      align-items: center;
+    }
+    .math-cases-rows {
+      display: inline-table;
+      border-collapse: collapse;
+    }
+    .math-matrix {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+      margin: 2px 4px;
+      border-left: 1.5px solid currentColor;
+      border-right: 1.5px solid currentColor;
+      border-radius: 6px;
+      padding: 2px 6px;
+    }
     @media print {
       body {
         background: #ffffff !important;
@@ -1929,17 +1973,71 @@
         .replace(/"/g, '&quot;');
     }
 
-    function renderFormattedText(raw) {
+    function renderFormattedText(raw, isWord = false) {
       if (!raw) return '';
       let txt = escapeHtml(raw);
-      txt = txt.replace(/\$\$(.+?)\$\$/g, (_, expr) => `<span class="font-semibold">${formatMathExpr(expr)}</span>`);
-      txt = txt.replace(/\$(.+?)\$/g, (_, expr) => `<span class="font-medium">${formatMathExpr(expr)}</span>`);
+      txt = txt.replace(/\$\$([\s\S]+?)\$\$/g, (_, expr) => `<span class="font-semibold">${formatMathExpr(expr, isWord)}</span>`);
+      txt = txt.replace(/\$([^\$]+?)\$/g, (_, expr) => `<span class="font-medium">${formatMathExpr(expr, isWord)}</span>`);
       return txt;
     }
 
-    function formatMathExpr(expr) {
-      return expr
+    function formatMathExpr(expr, isWord = false) {
+      let out = expr;
+
+      // 1. Piecewise functions: \begin{cases} ... \end{cases}
+      out = out.replace(/\\begin\{cases\}([\s\S]*?)\\end\{cases\}/g, (_, body) => {
+        const rows = body.split(/\\\\/).map(r => r.trim()).filter(Boolean).map(row => {
+          const cols = row.split('&').map(c => formatInlineMathTokens(c.trim(), isWord));
+          if (isWord) {
+            return `<tr><td style="padding:1pt 6pt 1pt 2pt;">${cols[0] || ''}</td><td style="padding:1pt 2pt;">${cols[1] || ''}</td></tr>`;
+          }
+          return `<tr><td class="pr-3 py-0.5 text-left">${cols[0] || ''}</td><td class="py-0.5 text-left">${cols[1] || ''}</td></tr>`;
+        }).join('');
+
+        if (isWord) {
+          return `<table style="display:inline-table; vertical-align:middle; border-collapse:collapse; border-left:1.5pt solid #000; margin:2pt 4pt; padding-left:4pt;">${rows}</table>`;
+        }
+        return `<span class="math-cases"><span class="math-cases-brace">{</span><table class="math-cases-rows">${rows}</table></span>`;
+      });
+
+      // 2. Matrices: \begin{pmatrix} ... \end{pmatrix} or \begin{bmatrix} ... \end{bmatrix}
+      out = out.replace(/\\begin\{[pb]matrix\}([\s\S]*?)\\end\{[pb]matrix\}/g, (_, body) => {
+        const rows = body.split(/\\\\/).map(r => r.trim()).filter(Boolean).map(row => {
+          const cells = row.split('&').map(c => {
+            const val = formatInlineMathTokens(c.trim(), isWord);
+            return isWord
+              ? `<td style="padding:1pt 5pt; text-align:center;">${val}</td>`
+              : `<td class="px-2 py-0.5 text-center">${val}</td>`;
+          }).join('');
+          return `<tr>${cells}</tr>`;
+        }).join('');
+
+        if (isWord) {
+          return `<table style="display:inline-table; vertical-align:middle; border-collapse:collapse; border-left:1.2pt solid #000; border-right:1.2pt solid #000; margin:2pt 4pt;">${rows}</table>`;
+        }
+        return `<span class="math-matrix"><table class="border-collapse">${rows}</table></span>`;
+      });
+
+      return formatInlineMathTokens(out, isWord);
+    }
+
+    function formatInlineMathTokens(expr, isWord = false) {
+      let s = expr;
+
+      // Handle nested or standard \frac{a}{b} up to 3 passes
+      for (let pass = 0; pass < 3; pass++) {
+        s = s.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, (_, num, den) => {
+          if (isWord) {
+            return `<span style="display:inline-block; vertical-align:middle; text-align:center; font-size:9.5pt; line-height:1.05; margin:0 2pt;"><span style="display:block; border-bottom:0.75pt solid #000; padding:0 2pt;">${num}</span><span style="display:block; padding:0 2pt;">${den}</span></span>`;
+          }
+          return `<span class="math-frac"><span class="math-frac-num">${num}</span><span class="math-frac-den">${den}</span></span>`;
+        });
+      }
+
+      return s
         .replace(/\\times/g, '×')
+        .replace(/\\div/g, '÷')
+        .replace(/\\cdot/g, '·')
         .replace(/\\cup/g, '∪')
         .replace(/\\cap/g, '∩')
         .replace(/\\subset/g, '⊂')
@@ -1949,32 +2047,48 @@
         .replace(/\\emptyset/g, '∅')
         .replace(/\\infty/g, '∞')
         .replace(/\\equiv/g, '≡')
-        .replace(/\\pmod\{([^}]+)\}/g, '(mod $1)')
+        .replace(/\\pmod\{([^}]+)\}/g, ' (mod $1)')
+        .replace(/\\gcd/g, 'gcd')
+        .replace(/\\mid/g, ' | ')
         .replace(/\\le/g, '≤')
         .replace(/\\ge/g, '≥')
         .replace(/\\ne/g, '≠')
+        .replace(/\\approx/g, '≈')
         .replace(/\\pm/g, '±')
         .replace(/\\circ/g, '∘')
         .replace(/\\to/g, '→')
+        .replace(/\\rightarrow/g, '→')
         .replace(/\\Rightarrow/g, '⇒')
+        .replace(/\\Leftarrow/g, '⇐')
+        .replace(/\\Leftrightarrow/g, '⇔')
+        .replace(/\\ldots/g, '…')
+        .replace(/\\cdots/g, '⋯')
         .replace(/\\dots/g, '…')
         .replace(/\\mathbb\{N\}/g, 'ℕ')
         .replace(/\\mathbb\{W\}/g, '𝕎')
         .replace(/\\mathbb\{Z\}/g, 'ℤ')
+        .replace(/\\mathbb\{Q\}/g, 'ℚ')
         .replace(/\\mathbb\{R\}/g, 'ℝ')
-        .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '($1/$2)')
-        .replace(/\\sqrt\{([^}]+)\}/g, '√($1)')
+        .replace(/\\sqrt\{([^{}]+)\}/g, '√($1)')
         .replace(/\\alpha/g, 'α')
         .replace(/\\beta/g, 'β')
         .replace(/\\gamma/g, 'γ')
+        .replace(/\\delta/g, 'δ')
         .replace(/\\theta/g, 'θ')
-        .replace(/\\text\{([^}]+)\}/g, '$1')
-        .replace(/\^\{([^}]+)\}/g, '<sup>$1</sup>')
-        .replace(/\^([0-9a-zA-Z])/g, '<sup>$1</sup>')
-        .replace(/_\{([^}]+)\}/g, '<sub>$1</sub>')
+        .replace(/\\lambda/g, 'λ')
+        .replace(/\\pi/g, 'π')
+        .replace(/\\sigma/g, 'σ')
+        .replace(/\\Sigma/g, 'Σ')
+        .replace(/\\text\{([^{}]+)\}/g, '$1')
+        .replace(/\\mathrm\{([^{}]+)\}/g, '$1')
+        .replace(/\^\{([^{}]+)\}/g, '<sup>$1</sup>')
+        .replace(/\^([0-9a-zA-Z\-+])/g, '<sup>$1</sup>')
+        .replace(/_\{([^{}]+)\}/g, '<sub>$1</sub>')
         .replace(/_([0-9a-zA-Z])/g, '<sub>$1</sub>')
         .replace(/\\\{/g, '{')
         .replace(/\\\}/g, '}')
+        .replace(/\\,/g, ' ')
+        .replace(/\\;/g, ' ')
         .replace(/\\\\/g, '; ');
     }
 
@@ -2436,13 +2550,14 @@
         window.print();
         return;
       }
+      const scriptClose = '</' + 'script>';
       win.document.write(`
         <!DOCTYPE html>
         <html>
         <head>
           <meta charset="UTF-8" />
           <title>HHSS_Class${cls}_${subject}_${setCode}</title>
-          <script src="https://cdn.tailwindcss.com"><\/script>
+          <script src="https://cdn.tailwindcss.com">${scriptClose}
           <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Serif:wght@400;700&family=Noto+Serif+Tamil:wght@400;700&display=swap" rel="stylesheet" />
           <style>
             @page { size: A4; margin: 14mm; }
@@ -2455,7 +2570,7 @@
           <div class="relative">${paperHtml}</div>
           <script>
             setTimeout(function() { window.print(); }, 650);
-          <\/script>
+          ${scriptClose}
         </body>
         </html>
       `);
@@ -2481,13 +2596,13 @@
 
       let qCounter = 1;
       const renderWordQuestion = (q, num) => {
-        const taHtml = renderFormattedText(q.ta);
-        const enHtml = renderFormattedText(q.en);
+        const taHtml = renderFormattedText(q.ta, true);
+        const enHtml = renderFormattedText(q.en, true);
 
         const buildOptTable = (opts) => {
           if (!opts || !opts.length) return '';
           const cells = [0, 1, 2, 3].map(i =>
-            `<td style="width:25%; padding:2pt 4pt; font-size:10.5pt; vertical-align:top;">${renderFormattedText(opts[i] || '')}</td>`
+            `<td style="width:25%; padding:2pt 4pt; font-size:10.5pt; vertical-align:top;">${renderFormattedText(opts[i] || '', true)}</td>`
           ).join('');
           return `<table style="width:100%; border-collapse:collapse; margin-top:2pt;"><tr>${cells}</tr></table>`;
         };
@@ -2552,7 +2667,7 @@
           ${allOrdered.map((q, i) => `
             <tr>
               <td style="width:28pt; font-weight:bold; padding:2pt 4pt; border-bottom:0.5pt solid #e2e8f0;">${i + 1}.</td>
-              <td style="padding:2pt 4pt; border-bottom:0.5pt solid #e2e8f0;">${renderFormattedText(q.ans || 'Refer textbook')}</td>
+              <td style="padding:2pt 4pt; border-bottom:0.5pt solid #e2e8f0;">${renderFormattedText(q.ans || 'Refer textbook', true)}</td>
             </tr>
           `).join('')}
         </table>
@@ -2575,12 +2690,17 @@
           </xml>
           <![endif]-->
           <style>
-            @page WordSection1 {
-              size: 210mm 297mm;
-              margin: 15mm 15mm 15mm 15mm;
-            }
-            div.WordSection1 { page: WordSection1; }
-            body { font-family: ${fontCss}; color: #000000; }
+            @page { size: A4; margin: 14mm; }
+            body { font-family: ${fontCss}; background: #fff; color: #000; }
+            .no-print { display: none !important; }
+            .page-break-before { page-break-before: always; }
+            .math-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 2px; line-height: 1.1; font-size: 0.9em; }
+            .math-frac-num { border-bottom: 1px solid #000; padding: 0 3px 1px; }
+            .math-frac-den { padding: 1px 3px 0; }
+            .math-cases { display: inline-flex; align-items: stretch; vertical-align: middle; margin: 2px 4px; }
+            .math-cases-brace { font-size: 2.4em; line-height: 1; font-weight: 300; margin-right: 4px; display: flex; align-items: center; }
+            .math-cases-rows { display: inline-table; border-collapse: collapse; }
+            .math-matrix { display: inline-flex; align-items: center; vertical-align: middle; margin: 2px 4px; border-left: 1.5px solid #000; border-right: 1.5px solid #000; border-radius: 6px; padding: 2px 6px; }
           </style>
         </head>
         <body>
