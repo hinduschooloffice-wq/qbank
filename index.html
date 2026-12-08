@@ -14,7 +14,7 @@
       font-family: 'Inter', 'Noto Sans Tamil', sans-serif;
     }
     .paper-font {
-      font-family: 'Noto Serif', 'Noto Serif Tamil', Georgia, serif;
+      font-family: 'Noto Serif Tamil', 'Times New Roman', 'Noto Serif', Georgia, serif;
     }
     @media print {
       body {
@@ -56,22 +56,24 @@
       </div>
 
       <!-- Mode Switch: Cloud Login vs Local Mode -->
-      <div id="cloud-status-pill" class="px-3 py-1.5 rounded-xl bg-slate-100 text-[11px] font-semibold text-slate-700 flex items-center justify-between">
+      <div id="cloud-status-pill" class="px-3 py-1.5 rounded-xl bg-slate-100 text-[11px] font-semibold text-slate-700 flex items-center justify-between gap-2">
         <span>Mode: <strong id="auth-mode-label">Local Offline Mode</strong></span>
-        <span id="detected-ip-badge" class="font-mono text-[10px] text-slate-500">IP: Checking...</span>
+        <button type="button" id="btn-toggle-login-mode" onclick="toggleLoginFormMode()" class="hidden text-[10px] font-bold text-indigo-700 underline hover:text-indigo-900">
+          Use Local Offline Login
+        </button>
       </div>
 
       <!-- Cloud Email/Password Form (Shown when Supabase is connected) -->
       <div id="cloud-login-fields" class="hidden space-y-3">
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Staff / Director Email</label>
-          <input type="email" id="cloud-email" placeholder="director@hhss.edu.in" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold focus:ring-2 focus:ring-indigo-500" />
+          <input type="email" id="cloud-email" onkeydown="if(event.key==='Enter') performCloudLogin()" placeholder="director@hhss.edu.in" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold focus:ring-2 focus:ring-indigo-500" />
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Password</label>
-          <input type="password" id="cloud-password" placeholder="••••••••" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold focus:ring-2 focus:ring-indigo-500" />
+          <input type="password" id="cloud-password" onkeydown="if(event.key==='Enter') performCloudLogin()" placeholder="••••••••" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold focus:ring-2 focus:ring-indigo-500" />
         </div>
-        <button type="button" onclick="performCloudLogin()" class="w-full py-2.5 px-3 rounded-xl bg-blue-950 hover:bg-blue-900 text-white text-xs font-bold shadow transition">
+        <button type="button" id="btn-cloud-signin" onclick="performCloudLogin()" class="w-full py-2.5 px-3 rounded-xl bg-blue-950 hover:bg-blue-900 text-white text-xs font-bold shadow transition cursor-pointer">
           Sign In Securely
         </button>
       </div>
@@ -81,8 +83,8 @@
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Role / Access Level</label>
           <select id="login-role" onchange="onLoginRoleChange()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white focus:ring-2 focus:ring-indigo-500">
-            <option value="admin">Director / Administrator (All Classes &amp; Subjects + Remote Access + Word/PDF)</option>
-            <option value="staff">Subject Teacher (School Campus Only + Assigned Class &amp; Subject + PDF)</option>
+            <option value="admin">Director / Administrator (All Classes &amp; Subjects + Word/PDF + Cloud Sync)</option>
+            <option value="staff">Subject Teacher (Assigned Class &amp; Subject + PDF)</option>
           </select>
         </div>
 
@@ -115,20 +117,20 @@
 
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Passcode</label>
-          <input type="password" id="login-pass" value="admin123" placeholder="Enter passcode" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold focus:ring-2 focus:ring-indigo-500" />
+          <input type="password" id="login-pass" value="admin123" onkeydown="if(event.key==='Enter') submitLocalLogin()" placeholder="Enter passcode" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold focus:ring-2 focus:ring-indigo-500" />
         </div>
 
         <div class="flex flex-wrap gap-2 pt-1">
-          <button type="button" onclick="submitLocalLogin()" class="w-full py-2.5 px-3 rounded-xl bg-blue-950 hover:bg-blue-900 text-white text-xs font-bold shadow transition">
+          <button type="button" id="btn-local-signin" onclick="submitLocalLogin()" class="w-full py-2.5 px-3 rounded-xl bg-blue-950 hover:bg-blue-900 text-white text-xs font-bold shadow transition cursor-pointer">
             Sign In to Portal
           </button>
-          <button type="button" onclick="quickLogin('admin')" class="flex-1 py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-blue-950 text-[11px] font-bold border border-slate-300 transition">
+          <button type="button" id="btn-quick-admin" onclick="quickLogin('admin')" class="flex-1 py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-blue-950 text-[11px] font-bold border border-slate-300 transition cursor-pointer">
             Quick: Director
           </button>
-          <button type="button" onclick="quickLogin('staff', '10', 'Mathematics')" class="flex-1 py-2 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-[11px] font-bold border border-indigo-200 transition">
+          <button type="button" id="btn-quick-c10" onclick="quickLogin('staff', '10', 'Mathematics')" class="flex-1 py-2 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-[11px] font-bold border border-indigo-200 transition cursor-pointer">
             Quick: Cls 10 Maths
           </button>
-          <button type="button" onclick="quickLogin('staff', '12', 'Mathematics')" class="flex-1 py-2 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-[11px] font-bold border border-indigo-200 transition">
+          <button type="button" id="btn-quick-c12" onclick="quickLogin('staff', '12', 'Mathematics')" class="flex-1 py-2 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-[11px] font-bold border border-indigo-200 transition cursor-pointer">
             Quick: Cls 12 Maths
           </button>
         </div>
@@ -160,7 +162,7 @@
           Question Bank (<span id="bank-count-badge">0</span>)
         </button>
         <button type="button" id="btn-security-settings" onclick="openSecurityModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-blue-950 shadow">
-          🔒 Cloud &amp; Campus IP Lock
+          ☁ Supabase Cloud Config
         </button>
         <button type="button" id="btn-download-app" onclick="downloadStandaloneApp()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow flex items-center gap-1.5">
           <span>⬇ Download App (.html)</span>
@@ -413,7 +415,6 @@
 
     <!-- Right Live Exam Paper Preview -->
     <section class="lg:col-span-7">
-      <!-- Top Paper Toolbar -->
       <div class="no-print mb-3 bg-white rounded-2xl border border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-sm">
         <div class="text-xs font-bold text-slate-700">
           Live Preview • <span id="paper-stats-label" class="text-indigo-700">0 Questions | 100 Marks</span>
@@ -428,10 +429,7 @@
 
       <!-- Printable A4 Sheet -->
       <div id="paper-wrapper" class="relative bg-white rounded-2xl shadow-md border border-slate-300 p-6 sm:p-10 paper-font text-slate-900 overflow-hidden min-h-[900px]">
-        <!-- Centered Faint Watermark -->
         <div id="paper-watermark" class="pointer-events-none select-none absolute inset-0 flex items-center justify-center opacity-[0.07] z-0"></div>
-
-        <!-- Actual Paper Content -->
         <div id="paper-content" class="relative z-10 space-y-5"></div>
       </div>
     </section>
@@ -525,7 +523,6 @@
         <textarea id="qm-en" rows="2" placeholder="Enter English question here..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"></textarea>
       </div>
 
-      <!-- MCQ Options Section -->
       <div id="qm-mcq-box" class="hidden bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2.5">
         <p class="text-[11px] font-extrabold text-indigo-700 uppercase">Separate Bilingual MCQ Options</p>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -581,43 +578,20 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: CLOUD SUPABASE & CAMPUS IP SECURITY ==================== -->
+  <!-- ==================== MODAL: SUPABASE CLOUD CONFIG ==================== -->
   <div id="security-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-xl w-full p-6 space-y-4 my-8">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
-          <h3 class="text-base font-extrabold text-blue-950">Cloud Database &amp; School Campus IP Lock</h3>
-          <p class="text-[11px] text-slate-500">Configure Supabase Cloud Sync and School Static IP Geofencing (Director Only)</p>
+          <h3 class="text-base font-extrabold text-blue-950">Supabase Cloud Database &amp; Auth</h3>
+          <p class="text-[11px] text-slate-500">Connect your GitHub-hosted portal to Supabase for real-time question bank sync &amp; staff login</p>
         </div>
         <button type="button" onclick="closeSecurityModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
       </div>
 
-      <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-950 space-y-1">
-        <div class="font-extrabold">Current Network IP Address: <span id="sec-current-ip" class="font-mono underline">Detecting...</span></div>
-        <p class="text-[11px]">When Campus IP Lock is enabled, <strong>Subject Teachers</strong> can only log in when connected to the school's Wi-Fi/Broadband IP, while the <strong>Director</strong> can log in from anywhere.</p>
-      </div>
-
       <div class="space-y-3">
-        <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
-          <div>
-            <div class="text-xs font-extrabold text-slate-800">Enforce School Campus IP Restriction for Staff</div>
-            <div class="text-[11px] text-slate-500">Block teacher logins from home / external mobile networks</div>
-          </div>
-          <input type="checkbox" id="sec-enforce-ip" class="w-4 h-4 rounded text-indigo-600" />
-        </label>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Allowed School Campus Static IP(s) (comma-separated)</label>
-          <div class="flex gap-2">
-            <input type="text" id="sec-allowed-ips" placeholder="e.g. 103.48.192.14, 49.204.112.88" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono" />
-            <button type="button" onclick="useMyCurrentIp()" class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-[11px] font-bold whitespace-nowrap">
-              + Use My IP
-            </button>
-          </div>
-        </div>
-
-        <div class="border-t border-slate-100 pt-3 space-y-2.5">
-          <div class="text-xs font-extrabold text-indigo-700 uppercase">Supabase Cloud Connection (Optional)</div>
+        <div class="space-y-2.5">
+          <div class="text-xs font-extrabold text-indigo-700 uppercase">Supabase Project Credentials</div>
           <div>
             <label class="block text-[11px] font-bold text-slate-600 mb-1">Supabase Project URL</label>
             <input type="text" id="sec-sb-url" placeholder="https://your-project.supabase.co" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono" />
@@ -631,7 +605,7 @@
 
       <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
         <button type="button" onclick="closeSecurityModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700">Cancel</button>
-        <button type="button" onclick="saveSecuritySettings()" class="px-4 py-2 rounded-xl bg-blue-950 hover:bg-blue-900 text-white text-xs font-extrabold shadow">Save Security &amp; Cloud Config</button>
+        <button type="button" onclick="saveSecuritySettings()" class="px-4 py-2 rounded-xl bg-blue-950 hover:bg-blue-900 text-white text-xs font-extrabold shadow">Save Supabase Config</button>
       </div>
     </div>
   </div>
@@ -665,7 +639,7 @@
       </svg>
     `;
 
-    // ==================== DEFAULT QUESTION BANK (SAMACHEER KALVI CLASS 10 & 12) ====================
+    // ==================== DEFAULT QUESTION BANK ====================
     const DEFAULT_QUESTIONS = [
       // --- CLASS 10 MATHEMATICS: CHAPTER 1 (RELATIONS AND FUNCTIONS) ---
       { id: "c10m-1m-1", cls: "10", subject: "Mathematics", unit: "Unit 1: Relations & Functions", exercise: "Ex 1.6 (MCQ)", marks: 1, source: "bookback",
@@ -773,103 +747,26 @@
         optEn: ["(a) linear", "(b) cubic", "(c) reciprocal", "(d) quadratic"],
         ans: "(ஈ) / (d) quadratic"
       },
-      // --- CLASS 10 MATHS CH 1 INTERIOR 1-MARKS ---
-      { id: "c10m-1m-int1", cls: "10", subject: "Mathematics", unit: "Unit 1: Relations & Functions", exercise: "Ex 1.1", marks: 1, source: "interior",
-        ta: "$A \\times B = B \\times A$ எனில், கீழ்க்கண்டவற்றில் எது உண்மை?",
-        en: "If $A \\times B = B \\times A$, then which of the following is true?",
-        optTa: ["(அ) $A \\subset B$", "(ஆ) $B \\subset A$", "(இ) $A = B$", "(ஈ) $A \\cap B = \\emptyset$"],
-        optEn: ["(a) $A \\subset B$", "(b) $B \\subset A$", "(c) $A = B$", "(d) $A \\cap B = \\emptyset$"],
-        ans: "(இ) / (c) $A = B$"
-      },
-      { id: "c10m-1m-int2", cls: "10", subject: "Mathematics", unit: "Unit 1: Relations & Functions", exercise: "Ex 1.3", marks: 1, source: "interior",
-        ta: "ஒரு மாறிலிச் சார்பின் வீச்சகத்தில் உள்ள உறுப்புகளின் எண்ணிக்கை",
-        en: "The number of elements in the range of a constant function is",
-        optTa: ["(அ) 0", "(ஆ) 1", "(இ) 2", "(ஈ) எண்ணற்றவை"],
-        optEn: ["(a) 0", "(b) 1", "(c) 2", "(d) infinite"],
-        ans: "(ஆ) / (b) 1"
-      },
-      { id: "c10m-1m-int3", cls: "10", subject: "Mathematics", unit: "Unit 1: Relations & Functions", exercise: "Ex 1.4", marks: 1, source: "interior",
-        ta: "ஒரு வளைவரையை குத்துக்கோடு அதிகபட்சமாக எத்தனை புள்ளிகளில் வெட்டினால் அது ஒரு சார்பைக் குறிக்கும்?",
-        en: "A vertical line intersects a curve in at most how many points for the curve to represent a function?",
-        optTa: ["(அ) 0", "(ஆ) 1", "(இ) 2", "(ஈ) 3"],
-        optEn: ["(a) 0", "(b) 1", "(c) 2", "(d) 3"],
-        ans: "(ஆ) / (b) 1"
-      },
-      { id: "c10m-1m-int4", cls: "10", subject: "Mathematics", unit: "Unit 1: Relations & Functions", exercise: "Ex 1.5", marks: 1, source: "interior",
-        ta: "$f(x) = x + 1$ மற்றும் $g(x) = x - 1$ எனில் $(f \\circ g)(x)$ என்பது",
-        en: "If $f(x) = x + 1$ and $g(x) = x - 1$, then $(f \\circ g)(x)$ is",
-        optTa: ["(அ) $x$", "(ஆ) $x + 2$", "(இ) $x - 2$", "(ஈ) $x^2 - 1$"],
-        optEn: ["(a) $x$", "(b) $x + 2$", "(c) $x - 2$", "(d) $x^2 - 1$"],
-        ans: "(அ) / (a) $x$"
-      },
-
-      // --- CLASS 10 MATHS CH 1: 2-MARKS ---
+      // --- CLASS 10 MATHS CH 1: 2-MARKS & 5-MARKS ---
       { id: "c10m-2m-1", cls: "10", subject: "Mathematics", unit: "Unit 1: Relations & Functions", exercise: "Ex 1.1", marks: 2, source: "bookback",
         ta: "$A = \\{2, -2, 3\\}$ மற்றும் $B = \\{1, -4\\}$ எனில் $A \\times B$, $A \\times A$ மற்றும் $B \\times A$ ஆகியவற்றைக் காண்க.",
         en: "Find $A \\times B$, $A \\times A$ and $B \\times A$ if $A = \\{2, -2, 3\\}$ and $B = \\{1, -4\\}$.",
         ans: "$A \\times B = \\{(2,1),(2,-4),(-2,1),(-2,-4),(3,1),(3,-4)\\}$"
-      },
-      { id: "c10m-2m-2", cls: "10", subject: "Mathematics", unit: "Unit 1: Relations & Functions", exercise: "Ex 1.1", marks: 2, source: "bookback",
-        ta: "$B \\times A = \\{(-2, 3), (-2, 4), (0, 3), (0, 4), (3, 3), (3, 4)\\}$ எனில் $A$ மற்றும் $B$ ஆகியவற்றைக் காண்க.",
-        en: "If $B \\times A = \\{(-2, 3), (-2, 4), (0, 3), (0, 4), (3, 3), (3, 4)\\}$ find $A$ and $B$.",
-        ans: "$A = \\{3, 4\\}, B = \\{-2, 0, 3\\}$"
-      },
-      { id: "c10m-2m-3", cls: "10", subject: "Mathematics", unit: "Unit 1: Relations & Functions", exercise: "Example", marks: 2, source: "bookback",
-        ta: "$A = \\{1, 3, 5\\}$ மற்றும் $B = \\{2, 3\\}$ எனில் (i) $A \\times B$ மற்றும் $B \\times A$-ஐ காண்க. (ii) $A \\times B = B \\times A$ ஆகுமா? இல்லையெனில் ஏன்? (எ.கா 1.1)",
-        en: "If $A = \\{1, 3, 5\\}$ and $B = \\{2, 3\\}$ then (i) find $A \\times B$ and $B \\times A$. (ii) Is $A \\times B = B \\times A$? If not why? (Example 1.1)",
-        ans: "$A \\times B \\ne B \\times A$ since $(1,2) \\ne (2,1)$"
-      },
-      { id: "c10m-2m-4", cls: "10", subject: "Mathematics", unit: "Unit 1: Relations & Functions", exercise: "Ex 1.2", marks: 2, source: "bookback",
-        ta: "$X = \\{3, 4, 6, 8\\}$ என்க. $R = \\{(x, f(x)) \\mid x \\in X, f(x) = x^2 + 1\\}$ என்ற உறவானது $X$-லிருந்து $\\mathbb{N}$-க்கு ஒரு சார்பாகுமா?",
-        en: "Let $X = \\{3, 4, 6, 8\\}$. Determine whether the relation $R = \\{(x, f(x)) \\mid x \\in X, f(x) = x^2 + 1\\}$ is a function from $X$ to $\\mathbb{N}$?",
-        ans: "Yes, $R = \\{(3,10), (4,17), (6,37), (8,65)\\}$ is a function."
       },
       { id: "c10m-2m-5", cls: "10", subject: "Mathematics", unit: "Unit 1: Relations & Functions", exercise: "Ex 1.3", marks: 2, source: "bookback",
         ta: "$f(x) = x^2 - 5x + 6$ எனில், (i) $f(-1)$ (ii) $f(2a)$ (iii) $f(2)$ (iv) $f(x-1)$ ஆகியவற்றை மதிப்பிடுக.",
         en: "Given the function $f: x \\to x^2 - 5x + 6$, evaluate (i) $f(-1)$ (ii) $f(2a)$ (iii) $f(2)$ (iv) $f(x-1)$.",
         ans: "(i) 12, (ii) $4a^2 - 10a + 6$, (iii) 0, (iv) $x^2 - 7x + 12$"
       },
-      { id: "c10m-2m-6", cls: "10", subject: "Mathematics", unit: "Unit 1: Relations & Functions", exercise: "Ex 1.4", marks: 2, source: "bookback",
-        ta: "$A = \\{1, 2, 3\\}$, $B = \\{4, 5, 6, 7\\}$ மற்றும் $f = \\{(1, 4), (2, 5), (3, 6)\\}$ ஆனது $A$-லிருந்து $B$-க்கான சார்பு ஆகும். $f$ ஆனது ஒன்றுக்கு ஒன்றான சார்பு ஆனால் மேல்சார்பு இல்லை எனக் காட்டுக.",
-        en: "Let $A = \\{1, 2, 3\\}$, $B = \\{4, 5, 6, 7\\}$ and $f = \\{(1, 4), (2, 5), (3, 6)\\}$ be a function from $A$ to $B$. Show that $f$ is one-one but not onto.",
-        ans: "Distinct elements have distinct images; element $7 \\in B$ has no pre-image."
-      },
       { id: "c10m-2m-7", cls: "10", subject: "Mathematics", unit: "Unit 1: Relations & Functions", exercise: "Ex 1.5", marks: 2, source: "bookback",
         ta: "$f(x) = 3x - 2$, $g(x) = 2x + k$ மற்றும் $f \\circ g = g \\circ f$ எனில் $k$-ன் மதிப்பைக் காண்க.",
         en: "Find the value of $k$, such that $f \\circ g = g \\circ f$ when $f(x) = 3x - 2$, $g(x) = 2x + k$.",
         ans: "$k = -1$"
       },
-      { id: "c10m-2m-int1", cls: "10", subject: "Mathematics", unit: "Unit 1: Relations & Functions", exercise: "Ex 1.1", marks: 2, source: "interior",
-        ta: "$n(A \\times B) = 20$ மற்றும் $n(A) = 5$ எனில் $n(B)$ மற்றும் $n(B \\times A)$ காண்க.",
-        en: "If $n(A \\times B) = 20$ and $n(A) = 5$, find $n(B)$ and $n(B \\times A)$.",
-        ans: "$n(B) = 4, n(B \\times A) = 20$"
-      },
-      { id: "c10m-2m-int2", cls: "10", subject: "Mathematics", unit: "Unit 1: Relations & Functions", exercise: "Ex 1.3", marks: 2, source: "interior",
-        ta: "$f(x) = 2x - 3$ என்ற சார்பின் மதிப்பகம் $\\{-2, -1, 0, 1, 2\\}$ எனில் அதன் வீச்சகத்தைக் காண்க.",
-        en: "If the domain of the function $f(x) = 2x - 3$ is $\\{-2, -1, 0, 1, 2\\}$, find its range.",
-        ans: "$\\{-7, -5, -3, -1, 1\\}$"
-      },
-      { id: "c10m-2m-int3", cls: "10", subject: "Mathematics", unit: "Unit 1: Relations & Functions", exercise: "Ex 1.5", marks: 2, source: "interior",
-        ta: "$f(x) = x^2 - 1$ மற்றும் $g(x) = x - 2$ எனில் $g \\circ f(a) = 1$ ஆக இருக்கும்போது $a$-ன் மதிப்பைக் காண்க.",
-        en: "If $f(x) = x^2 - 1$ and $g(x) = x - 2$, find $a$ if $g \\circ f(a) = 1$.",
-        ans: "$a = \\pm 2$"
-      },
-
-      // --- CLASS 10 MATHS CH 1: 5-MARKS ---
       { id: "c10m-5m-1", cls: "10", subject: "Mathematics", unit: "Unit 1: Relations & Functions", exercise: "Ex 1.1", marks: 5, source: "bookback",
         ta: "$A = \\{x \\in \\mathbb{W} \\mid x < 2\\}$, $B = \\{x \\in \\mathbb{N} \\mid 1 < x \\le 4\\}$ மற்றும் $C = \\{3, 5\\}$ எனில் $A \\times (B \\cup C) = (A \\times B) \\cup (A \\times C)$ என்பதைச் சரிபார்க்கவும்.",
         en: "Let $A = \\{x \\in \\mathbb{W} \\mid x < 2\\}$, $B = \\{x \\in \\mathbb{N} \\mid 1 < x \\le 4\\}$ and $C = \\{3, 5\\}$. Verify that $A \\times (B \\cup C) = (A \\times B) \\cup (A \\times C)$.",
         ans: "$LHS = RHS = \\{(0,2),(0,3),(0,4),(0,5),(1,2),(1,3),(1,4),(1,5)\\}$"
-      },
-      { id: "c10m-5m-2", cls: "10", subject: "Mathematics", unit: "Unit 1: Relations & Functions", exercise: "Ex 1.1", marks: 5, source: "bookback",
-        ta: "$A = \\{1, 2, 3, 4, 5, 6, 7\\}$ என்பது 8-ஐ விடக் குறைவான இயல் எண்களின் கணம், $B = \\{2, 3, 5, 7\\}$ என்பது 8-ஐ விடக் குறைவான பகா எண்களின் கணம் மற்றும் $C = \\{2\\}$ என்பது இரட்டைப்படை பகா எண்களின் கணம் எனில் $(A \\cap B) \\times C = (A \\times C) \\cap (B \\times C)$ என்பதைச் சரிபார்க்க.",
-        en: "Let $A =$ The set of all natural numbers less than 8, $B =$ The set of all prime numbers less than 8, $C =$ The set of even prime number. Verify that $(A \\cap B) \\times C = (A \\times C) \\cap (B \\times C)$.",
-        ans: "$LHS = RHS = \\{(2,2),(3,2),(5,2),(7,2)\\}$"
-      },
-      { id: "c10m-5m-3", cls: "10", subject: "Mathematics", unit: "Unit 1: Relations & Functions", exercise: "Ex 1.2", marks: 5, source: "bookback",
-        ta: "$A = \\{1, 2, 3, 4\\}$ மற்றும் $B = \\{2, 5, 8, 11, 14\\}$ என்பன இரு கணங்கள் என்க. $f : A \\to B$ எனும் சார்பு $f(x) = 3x - 1$ எனக் கொடுக்கப்பட்டுள்ளது. இச்சார்பினை (i) அம்புக்குறி படம் (ii) அட்டவணை (iii) வரிசைச் சோடிகளின் கணம் (iv) வரைபடம் ஆகியவற்றால் குறிக்கவும்.",
-        en: "Let $A = \\{1, 2, 3, 4\\}$ and $B = \\{2, 5, 8, 11, 14\\}$ be two sets. Let $f : A \\to B$ be a function given by $f(x) = 3x - 1$. Represent this function (i) by arrow diagram (ii) in a table form (iii) as a set of ordered pairs (iv) in a graphical form.",
-        ans: "$f = \\{(1,2), (2,5), (3,8), (4,11)\\}$"
       },
       { id: "c10m-5m-4", cls: "10", subject: "Mathematics", unit: "Unit 1: Relations & Functions", exercise: "Ex 1.4", marks: 5, source: "bookback",
         ta: "$f : [-5, 9] \\to \\mathbb{R}$ என்ற சார்பானது பின்வருமாறு வரையறுக்கப்படுகிறது: $f(x) = \\begin{cases} 6x + 1 & -5 \\le x < 2 \\\\ 5x^2 - 1 & 2 \\le x < 6 \\\\ 3x - 4 & 6 \\le x \\le 9 \\end{cases}$ எனில் (i) $f(-3) + f(2)$ (ii) $f(7) - f(1)$ (iii) $2f(4) + f(8)$ (iv) $\\frac{2f(-2) - f(6)}{f(4) + f(-2)}$ ஆகியவற்றைக் காண்க.",
@@ -881,34 +778,8 @@
         en: "If $f(x) = x - 1$, $g(x) = 3x + 1$ and $h(x) = x^2$ then show that $(f \\circ g) \\circ h = f \\circ (g \\circ h)$.",
         ans: "$LHS = RHS = 3x^2$"
       },
-      { id: "c10m-5m-6", cls: "10", subject: "Mathematics", unit: "Unit 1: Relations & Functions", exercise: "Ex 1.5", marks: 5, source: "bookback",
-        ta: "$f(x) = x^2$, $g(x) = 2x$ மற்றும் $h(x) = x + 4$ எனில் $(f \\circ g) \\circ h = f \\circ (g \\circ h)$ என நிறுவுக.",
-        en: "If $f(x) = x^2$, $g(x) = 2x$ and $h(x) = x + 4$. Prove that $(f \\circ g) \\circ h = f \\circ (g \\circ h)$.",
-        ans: "$LHS = RHS = 4(x + 4)^2$"
-      },
-      { id: "c10m-5m-7", cls: "10", subject: "Mathematics", unit: "Unit 1: Relations & Functions", exercise: "Example", marks: 5, source: "bookback",
-        ta: "$f(x) = 2x + 3$, $g(x) = 1 - 2x$ மற்றும் $h(x) = 3x$ எனில் $f \\circ (g \\circ h) = (f \\circ g) \\circ h$ என நிறுவுக. (எ.கா 1.23)",
-        en: "If $f(x) = 2x + 3$, $g(x) = 1 - 2x$ and $h(x) = 3x$. Prove that $f \\circ (g \\circ h) = (f \\circ g) \\circ h$. (Example 1.23)",
-        ans: "$LHS = RHS = 5 - 12x$"
-      },
-      { id: "c10m-5m-int1", cls: "10", subject: "Mathematics", unit: "Unit 1: Relations & Functions", exercise: "Ex 1.1", marks: 5, source: "interior",
-        ta: "$A = \\{1, 2, 3\\}$, $B = \\{2, 3, 5\\}$ மற்றும் $C = \\{3, 4\\}$ எனில் $(A \\cup B) \\times C = (A \\times C) \\cup (B \\times C)$ என்பதைச் சரிபார்க்கவும்.",
-        en: "Let $A = \\{1, 2, 3\\}$, $B = \\{2, 3, 5\\}$ and $C = \\{3, 4\\}$. Verify that $(A \\cup B) \\times C = (A \\times C) \\cup (B \\times C)$.",
-        ans: "$LHS = RHS = \\{(1,3),(1,4),(2,3),(2,4),(3,3),(3,4),(5,3),(5,4)\\}$"
-      },
-      { id: "c10m-5m-int2", cls: "10", subject: "Mathematics", unit: "Unit 1: Relations & Functions", exercise: "Ex 1.4", marks: 5, source: "interior",
-        ta: "$f : \\mathbb{R} \\to \\mathbb{R}$ என்ற சார்பு $f(x) = 3x - 5$ என வரையறுக்கப்பட்டால், $f$ ஒரு இருபுறச் சார்பு (ஒன்றுக்கு ஒன்றான மற்றும் மேல்சார்பு) என நிறுவுக.",
-        en: "Prove that the function $f : \\mathbb{R} \\to \\mathbb{R}$ defined by $f(x) = 3x - 5$ is a bijective function.",
-        ans: "Both one-to-one and onto $\\mathbb{R}$."
-      },
-      { id: "c10m-5m-int3", cls: "10", subject: "Mathematics", unit: "Unit 1: Relations & Functions", exercise: "Ex 1.5", marks: 5, source: "interior",
-        ta: "$f(x) = 3x + 2$, $g(x) = 6x - k$ மற்றும் $f \\circ g = g \\circ f$ எனில் $k$-ன் மதிப்பைக் காண்க.",
-        en: "If $f(x) = 3x + 2$, $g(x) = 6x - k$ and $f \\circ g = g \\circ f$, find the value of $k$.",
-        ans: "$k = -5$"
-      },
 
-      // --- CLASS 10 MATHEMATICS: CHAPTER 2 (NUMBERS AND SEQUENCES / எண்களும் தொடர்வரிசைகளும்) ---
-      // Ex 2.10 (15 Book Back MCQs)
+      // --- CLASS 10 MATHEMATICS: CHAPTER 2 (NUMBERS AND SEQUENCES) ---
       { id: "c10m-u2-1m-1", cls: "10", subject: "Mathematics", unit: "Unit 2: Numbers & Sequences", exercise: "Ex 2.10 (MCQ)", marks: 1, source: "bookback",
         ta: "யூக்ளிடின் வகுத்தல் துணைத் தேற்றத்தின் படி, $a$ மற்றும் $b$ என்ற மிகை முழுக்களுக்கு, தனித்த மிகை முழுக்கள் $q$ மற்றும் $r$, $a = bq + r$ என்றவாறு அமையுமானால், இங்கு $r$ ஆனது,",
         en: "Euclid's division lemma states that for positive integers $a$ and $b$, there exist unique integers $q$ and $r$ such that $a = bq + r$, where $r$ must satisfy.",
@@ -1015,109 +886,26 @@
         ans: "(இ) / (c) 14280"
       },
 
-      // Chapter 2 Interior 1-Marks (Expanded)
-      { id: "c10m-u2-1m-int1", cls: "10", subject: "Mathematics", unit: "Unit 2: Numbers & Sequences", exercise: "Ex 2.1", marks: 1, source: "interior",
-        ta: "இரண்டு அடுத்தடுத்த மிகை முழுக்களின் பெருக்கற்பலன் எப்போதும் எதனால் வகுபடும்?",
-        en: "The product of two consecutive positive integers is always divisible by",
-        optTa: ["(அ) 2", "(ஆ) 3", "(இ) 4", "(ஈ) 6"],
-        optEn: ["(a) 2", "(b) 3", "(c) 4", "(d) 6"],
-        ans: "(அ) / (a) 2"
-      },
-      { id: "c10m-u2-1m-int2", cls: "10", subject: "Mathematics", unit: "Unit 2: Numbers & Sequences", exercise: "Ex 2.2", marks: 1, source: "interior",
-        ta: "எந்தவொரு மிகை முழு $n$-க்கும் $6^n - 5^n$ என்ற எண்ணின் ஒன்றாம் இலக்கம்",
-        en: "For any positive integer $n$, the unit digit of $6^n - 5^n$ is",
-        optTa: ["(அ) 0", "(ஆ) 1", "(இ) 5", "(ஈ) 6"],
-        optEn: ["(a) 0", "(b) 1", "(c) 5", "(d) 6"],
-        ans: "(ஆ) / (b) 1"
-      },
-      { id: "c10m-u2-1m-int3", cls: "10", subject: "Mathematics", unit: "Unit 2: Numbers & Sequences", exercise: "Ex 2.3", marks: 1, source: "interior",
-        ta: "$15 \\equiv 3 \\pmod{d}$ எனில், $d$-ன் சாத்தியமான மிகை மதிப்புகளில் ஒன்று",
-        en: "If $15 \\equiv 3 \\pmod{d}$, then one of the possible positive values of $d$ is",
-        optTa: ["(அ) 5", "(ஆ) 6", "(இ) 7", "(ஈ) 8"],
-        optEn: ["(a) 5", "(b) 6", "(c) 7", "(d) 8"],
-        ans: "(ஆ) / (b) 6"
-      },
-      { id: "c10m-u2-1m-int4", cls: "10", subject: "Mathematics", unit: "Unit 2: Numbers & Sequences", exercise: "Ex 2.5", marks: 1, source: "interior",
-        ta: "$a, b, c$ என்பன ஒரு கூட்டுத் தொடர்வரிசையில் இருந்தால், $3^a, 3^b, 3^c$ என்பன",
-        en: "If $a, b, c$ are in A.P., then $3^a, 3^b, 3^c$ are in",
-        optTa: ["(அ) கூட்டுத் தொடர்வரிசை", "(ஆ) பெருக்குத் தொடர்வரிசை", "(இ) மாறிலித் தொடர்வரிசை", "(ஈ) எதுவுமில்லை"],
-        optEn: ["(a) A.P.", "(b) G.P.", "(c) Constant sequence", "(d) None"],
-        ans: "(ஆ) / (b) G.P."
-      },
-      { id: "c10m-u2-1m-int5", cls: "10", subject: "Mathematics", unit: "Unit 2: Numbers & Sequences", exercise: "Ex 2.7", marks: 1, source: "interior",
-        ta: "ஒரு பெருக்குத் தொடர்வரிசையில் $t_2 = \\frac{3}{5}$ மற்றும் $t_3 = \\frac{1}{5}$ எனில், அதன் பொது விகிதம்",
-        en: "In a G.P. if $t_2 = \\frac{3}{5}$ and $t_3 = \\frac{1}{5}$, then the common ratio is",
-        optTa: ["(அ) $\\frac{1}{5}$", "(ஆ) $\\frac{1}{3}$", "(இ) 1", "(ஈ) 5"],
-        optEn: ["(a) $\\frac{1}{5}$", "(b) $\\frac{1}{3}$", "(c) 1", "(d) 5"],
-        ans: "(ஆ) / (b) $\\frac{1}{3}$"
-      },
-      { id: "c10m-u2-1m-int6", cls: "10", subject: "Mathematics", unit: "Unit 2: Numbers & Sequences", exercise: "Ex 2.8", marks: 1, source: "interior",
-        ta: "$1 + \\frac{1}{2} + \\frac{1}{4} + \\frac{1}{8} + \\dots \\infty$-ன் கூடுதல்",
-        en: "The sum of the infinite series $1 + \\frac{1}{2} + \\frac{1}{4} + \\frac{1}{8} + \\dots \\infty$ is",
-        optTa: ["(அ) 1", "(ஆ) 2", "(இ) $\\frac{3}{2}$", "(ஈ) $\\infty$"],
-        optEn: ["(a) 1", "(b) 2", "(c) $\\frac{3}{2}$", "(d) $\\infty$"],
-        ans: "(ஆ) / (b) 2"
-      },
-      { id: "c10m-u2-1m-int7", cls: "10", subject: "Mathematics", unit: "Unit 2: Numbers & Sequences", exercise: "Ex 2.9", marks: 1, source: "interior",
-        ta: "$1 + 3 + 5 + \\dots + (2n - 1)$ என்ற தொடரின் கூடுதல்",
-        en: "The sum of the series $1 + 3 + 5 + \\dots + (2n - 1)$ is",
-        optTa: ["(அ) $n^2$", "(ஆ) $2n^2$", "(இ) $n(n+1)$", "(ஈ) $n^3$"],
-        optEn: ["(a) $n^2$", "(b) $2n^2$", "(c) $n(n+1)$", "(d) $n^3$"],
-        ans: "(அ) / (a) $n^2$"
-      },
-      { id: "c10m-u2-1m-int8", cls: "10", subject: "Mathematics", unit: "Unit 2: Numbers & Sequences", exercise: "Ex 2.9", marks: 1, source: "interior",
-        ta: "$1 + 2 + 3 + \\dots + n = k$ எனில் $1^3 + 2^3 + 3^3 + \\dots + n^3$ என்பது",
-        en: "If $1 + 2 + 3 + \\dots + n = k$, then $1^3 + 2^3 + 3^3 + \\dots + n^3$ is equal to",
-        optTa: ["(அ) $k^2$", "(ஆ) $k^3$", "(இ) $\\frac{k(k+1)}{2}$", "(ஈ) $(k+1)^3$"],
-        optEn: ["(a) $k^2$", "(b) $k^3$", "(c) $\\frac{k(k+1)}{2}$", "(d) $(k+1)^3$"],
-        ans: "(அ) / (a) $k^2$"
-      },
-
-      // Chapter 2 Book Back 2-Marks (Exercises 2.1 - 2.9 & Examples)
+      // Chapter 2 Book Back 2-Marks
       { id: "c10m-u2-2m-1", cls: "10", subject: "Mathematics", unit: "Unit 2: Numbers & Sequences", exercise: "Ex 2.1", marks: 2, source: "bookback",
         ta: "3-ஆல் வகுக்கும் போது மீதி 2-ஐத் தரக்கூடிய அனைத்து மிகை முழுக்களையும் காண்க.",
         en: "Find all positive integers, when divided by 3 leaves remainder 2.",
         ans: "$2, 5, 8, 11, 14, \\dots$"
-      },
-      { id: "c10m-u2-2m-2", cls: "10", subject: "Mathematics", unit: "Unit 2: Numbers & Sequences", exercise: "Ex 2.1", marks: 2, source: "bookback",
-        ta: "ஒரு நபரிடம் 532 பூந்தொட்டிகள் உள்ளன. அவர் வரிசைக்கு 21 பூந்தொட்டிகள் வீதம் அடுக்க விரும்பினார். எத்தனை வரிசைகள் முழுமை பெறும் எனவும் மற்றும் எத்தனை பூந்தொட்டிகள் மீதமிருக்கும் எனவும் காண்க.",
-        en: "A man has 532 flower pots. He wants to arrange them in rows such that each row contains 21 flower pots. Find the number of completed rows and how many flower pots are left over.",
-        ans: "25 completed rows, 7 flower pots left over."
-      },
-      { id: "c10m-u2-2m-3", cls: "10", subject: "Mathematics", unit: "Unit 2: Numbers & Sequences", exercise: "Example", marks: 2, source: "bookback",
-        ta: "நம்மிடம் 34 ஆப்பிள்கள் மற்றும் 48 ஆரஞ்சுப் பழங்கள் உள்ளன. அனைவருக்கும் சமமாகப் பங்கிட அதிகபட்சம் எத்தனை நபர்களுக்கு வழங்க முடியும்? (எ.கா 2.2)",
-        en: "If we have 34 apples and 48 oranges, what is the maximum number of people to whom we can distribute them equally? (Example 2.2)",
-        ans: "2 people"
       },
       { id: "c10m-u2-2m-4", cls: "10", subject: "Mathematics", unit: "Unit 2: Numbers & Sequences", exercise: "Ex 2.2", marks: 2, source: "bookback",
         ta: "$a$ மற்றும் $b$ என்பன இரு மிகை முழுக்கள் எனில் $a^b \\times b^a = 800$ என்றவாறு அமையும் $a, b$ மதிப்புகளைக் காண்க.",
         en: "If $a$ and $b$ are two positive integers such that $a^b \\times b^a = 800$. Find $a$ and $b$.",
         ans: "$a = 2, b = 5$ (or $a = 5, b = 2$)"
       },
-      { id: "c10m-u2-2m-5", cls: "10", subject: "Mathematics", unit: "Unit 2: Numbers & Sequences", exercise: "Ex 2.2", marks: 2, source: "bookback",
-        ta: "$13824 = 2^a \\times 3^b$ எனில், $a$ மற்றும் $b$-யின் மதிப்புக் காண்க.",
-        en: "If $13824 = 2^a \\times 3^b$ then find $a$ and $b$.",
-        ans: "$a = 9, b = 3$"
-      },
       { id: "c10m-u2-2m-6", cls: "10", subject: "Mathematics", unit: "Unit 2: Numbers & Sequences", exercise: "Ex 2.3", marks: 2, source: "bookback",
         ta: "$3x \\equiv 1 \\pmod{15}$ என்ற சமன்பாட்டிற்கு எத்தனை முழு எண் தீர்வுகள் உள்ளன எனக் காண்க.",
         en: "Determine the number of integer solutions of $3x \\equiv 1 \\pmod{15}$.",
         ans: "No integer solution"
       },
-      { id: "c10m-u2-2m-7", cls: "10", subject: "Mathematics", unit: "Unit 2: Numbers & Sequences", exercise: "Ex 2.4", marks: 2, source: "bookback",
-        ta: "$a_n = \\frac{n^2 - 1}{n + 3}$ ($n$ ஒரு இரட்டை எண்) மற்றும் $a_n = \\frac{n^2}{2n + 1}$ ($n$ ஒரு ஒற்றை எண்) எனில் $a_8$ மற்றும் $a_{15}$ காண்க.",
-        en: "Find $a_8$ and $a_{15}$ whose $n^{\\text{th}}$ term is $a_n = \\begin{cases} \\frac{n^2 - 1}{n + 3}; & n \\text{ is even} \\\\ \\frac{n^2}{2n + 1}; & n \\text{ is odd} \\end{cases}$.",
-        ans: "$a_8 = \\frac{63}{11}, a_{15} = \\frac{225}{31}$"
-      },
       { id: "c10m-u2-2m-8", cls: "10", subject: "Mathematics", unit: "Unit 2: Numbers & Sequences", exercise: "Ex 2.5", marks: 2, source: "bookback",
         ta: "$3, 15, 27, 39, \\dots$ என்ற தொடர்வரிசையின் எத்தனையாவது உறுப்பு 54-வது உறுப்பை விட 132 அதிகமாக இருக்கும்?",
         en: "Which term of an A.P. $3, 15, 27, 39, \\dots$ will be 132 more than its $54^{\\text{th}}$ term?",
         ans: "$65^{\\text{th}}$ term"
-      },
-      { id: "c10m-u2-2m-9", cls: "10", subject: "Mathematics", unit: "Unit 2: Numbers & Sequences", exercise: "Ex 2.5", marks: 2, source: "bookback",
-        ta: "$3 + k, 18 - k, 5k + 1$ என்பவை ஒரு கூட்டுத் தொடர்வரிசையில் உள்ளன எனில் $k$-யின் மதிப்புக் காண்க.",
-        en: "Find $k$ so that $3 + k, 18 - k, 5k + 1$ are consecutive terms of an A.P.",
-        ans: "$k = 3$"
       },
       { id: "c10m-u2-2m-10", cls: "10", subject: "Mathematics", unit: "Unit 2: Numbers & Sequences", exercise: "Ex 2.7", marks: 2, source: "bookback",
         ta: "$x + 6, x + 12$ மற்றும் $x + 15$ என்பன ஒரு பெருக்குத் தொடர்வரிசையின் தொடர்ச்சியான மூன்று உறுப்புகள் எனில் $x$-ன் மதிப்பைக் காண்க.",
@@ -1135,44 +923,7 @@
         ans: "$105625$"
       },
 
-      // Chapter 2 Interior 2-Marks (Expanded)
-      { id: "c10m-u2-2m-int1", cls: "10", subject: "Mathematics", unit: "Unit 2: Numbers & Sequences", exercise: "Ex 2.2", marks: 2, source: "interior",
-        ta: "இரு எண்களின் மீ.பொ.வ 12 மற்றும் அவற்றின் மீ.பொ.ம 180 ஆகும். அவற்றுள் ஓர் எண் 36 எனில் மற்றோர் எண்ணைக் காண்க.",
-        en: "The HCF of two numbers is 12 and their LCM is 180. If one of the numbers is 36, find the other number.",
-        ans: "60"
-      },
-      { id: "c10m-u2-2m-int2", cls: "10", subject: "Mathematics", unit: "Unit 2: Numbers & Sequences", exercise: "Ex 2.3", marks: 2, source: "interior",
-        ta: "$2^{81}$-ஐ 17-ஆல் வகுக்கும் போது கிடைக்கும் மீதியைக் காண்க.",
-        en: "Find the remainder when $2^{81}$ is divided by 17.",
-        ans: "2"
-      },
-      { id: "c10m-u2-2m-int3", cls: "10", subject: "Mathematics", unit: "Unit 2: Numbers & Sequences", exercise: "Ex 2.5", marks: 2, source: "interior",
-        ta: "மூன்று இலக்க இயல் எண்களில் 11-ஆல் வகுபடும் எண்கள் எத்தனை உள்ளன?",
-        en: "How many three-digit natural numbers are divisible by 11?",
-        ans: "81"
-      },
-      { id: "c10m-u2-2m-int4", cls: "10", subject: "Mathematics", unit: "Unit 2: Numbers & Sequences", exercise: "Ex 2.6", marks: 2, source: "interior",
-        ta: "ஒரு கூட்டுத் தொடர்வரிசையின் $n$-வது உறுப்பு $t_n = 4n - 1$ எனில், அதன் முதல் 20 உறுப்புகளின் கூடுதல் காண்க.",
-        en: "If the $n^{\\text{th}}$ term of an A.P. is $t_n = 4n - 1$, find the sum of its first 20 terms.",
-        ans: "820"
-      },
-      { id: "c10m-u2-2m-int5", cls: "10", subject: "Mathematics", unit: "Unit 2: Numbers & Sequences", exercise: "Ex 2.7", marks: 2, source: "interior",
-        ta: "ஒரு பெருக்குத் தொடர்வரிசையின் 4-வது உறுப்பு $\\frac{8}{9}$ மற்றும் 7-வது உறுப்பு $\\frac{64}{243}$ எனில் அத்தொடர்வரிசையைக் காண்க.",
-        en: "In a G.P. the $4^{\\text{th}}$ term is $\\frac{8}{9}$ and the $7^{\\text{th}}$ term is $\\frac{64}{243}$. Find the G.P.",
-        ans: "$3, 2, \\frac{4}{3}, \\dots$"
-      },
-      { id: "c10m-u2-2m-int6", cls: "10", subject: "Mathematics", unit: "Unit 2: Numbers & Sequences", exercise: "Ex 2.8", marks: 2, source: "interior",
-        ta: "$0.\\overline{24}$ என்ற முடிவுறா சுழல் தசம எண்ணை விகிதமுறு எண்ணாக மாற்றுக.",
-        en: "Find the rational form of the recurring decimal $0.\\overline{24}$.",
-        ans: "$\\frac{8}{33}$"
-      },
-      { id: "c10m-u2-2m-int7", cls: "10", subject: "Mathematics", unit: "Unit 2: Numbers & Sequences", exercise: "Ex 2.9", marks: 2, source: "interior",
-        ta: "$1^3 + 2^3 + 3^3 + \\dots + k^3 = 44100$ எனில் $1 + 2 + 3 + \\dots + k$-ன் மதிப்பைக் காண்க.",
-        en: "If $1^3 + 2^3 + 3^3 + \\dots + k^3 = 44100$, then find $1 + 2 + 3 + \\dots + k$.",
-        ans: "210"
-      },
-
-      // Chapter 2 Book Back 5-Marks (Exercises 2.1 - 2.9, Examples & Unit Ex 2)
+      // Chapter 2 Book Back 5-Marks
       { id: "c10m-u2-5m-1", cls: "10", subject: "Mathematics", unit: "Unit 2: Numbers & Sequences", exercise: "Ex 2.1", marks: 5, source: "bookback",
         ta: "யூக்ளிடின் வகுத்தல் வழிமுறையைப் பயன்படுத்தி 396, 504, 636 ஆகியவற்றின் மீ.பொ.வ காண்க.",
         en: "Use Euclid's Division Algorithm to find the Highest Common Factor (HCF) of 396, 504, 636.",
@@ -1182,11 +933,6 @@
         ta: "ஒரு கூட்டுத் தொடர்வரிசையில் அடுத்தடுத்த மூன்று உறுப்புகளின் கூடுதல் 27 மற்றும் அவற்றின் பெருக்கற்பலன் 288 எனில், அந்த மூன்று உறுப்புகளைக் காண்க.",
         en: "The sum of three consecutive terms that are in A.P. is 27 and their product is 288. Find the three terms.",
         ans: "$2, 9, 16$ or $16, 9, 2$"
-      },
-      { id: "c10m-u2-5m-3", cls: "10", subject: "Mathematics", unit: "Unit 2: Numbers & Sequences", exercise: "Ex 2.5", marks: 5, source: "bookback",
-        ta: "ஒரு கூட்டுத் தொடர்வரிசையின் $l$-வது, $m$-வது மற்றும் $n$-வது உறுப்புகள் முறையே $x, y$ மற்றும் $z$ எனில், (i) $x(m - n) + y(n - l) + z(l - m) = 0$ (ii) $(x - y)n + (y - z)l + (z - x)m = 0$ என நிறுவுக.",
-        en: "If $l^{\\text{th}}, m^{\\text{th}}$ and $n^{\\text{th}}$ terms of an A.P. are $x, y$ and $z$ respectively, then show that (i) $x(m - n) + y(n - l) + z(l - m) = 0$ (ii) $(x - y)n + (y - z)l + (z - x)m = 0$.",
-        ans: "Proved using $t_k = a + (k-1)d$"
       },
       { id: "c10m-u2-5m-4", cls: "10", subject: "Mathematics", unit: "Unit 2: Numbers & Sequences", exercise: "Ex 2.6", marks: 5, source: "bookback",
         ta: "ஒரு கூட்டுத் தொடர்வரிசையின் $n, 2n$ மற்றும் $3n$ உறுப்புகளின் கூடுதல் முறையே $S_1, S_2$ மற்றும் $S_3$ எனில், $S_3 = 3(S_2 - S_1)$ என நிறுவுக.",
@@ -1213,50 +959,8 @@
         en: "Rekha has 15 square colour papers of sizes $10\\text{ cm}, 11\\text{ cm}, 12\\text{ cm}, \\dots, 24\\text{ cm}$. How much area can be decorated with these colour papers?",
         ans: "$4615\\text{ cm}^2$"
       },
-      { id: "c10m-u2-5m-9", cls: "10", subject: "Mathematics", unit: "Unit 2: Numbers & Sequences", exercise: "Example", marks: 5, source: "bookback",
-        ta: "$3 + 33 + 333 + \\dots$ என்ற தொடரின் முதல் $n$ உறுப்புகளின் கூடுதல் காண்க. (எ.கா 2.51)",
-        en: "Find the sum to $n$ terms of the series $3 + 33 + 333 + \\dots$ to $n$ terms. (Example 2.51)",
-        ans: "$\\frac{10(10^n - 1)}{27} - \\frac{n}{3}$"
-      },
-      { id: "c10m-u2-5m-10", cls: "10", subject: "Mathematics", unit: "Unit 2: Numbers & Sequences", exercise: "Unit Ex 2", marks: 5, source: "bookback",
-        ta: "$(1^3 + 2^3 + 3^3 + \\dots + n^3)$ ஆனது $(1 + 2 + 3 + \\dots + n)$-ன் வர்க்கத்திற்குச் சமம் என நிறுவுக.",
-        en: "Prove that $(1^3 + 2^3 + 3^3 + \\dots + n^3)$ is equal to the square of $(1 + 2 + 3 + \\dots + n)$.",
-        ans: "$\\left[\\frac{n(n+1)}{2}\\right]^2$"
-      },
 
-      // Chapter 2 Interior 5-Marks (Expanded)
-      { id: "c10m-u2-5m-int1", cls: "10", subject: "Mathematics", unit: "Unit 2: Numbers & Sequences", exercise: "Ex 2.1", marks: 5, source: "interior",
-        ta: "எந்தவொரு மிகை ஒற்றை முழுவும் $6q + 1$, $6q + 3$ அல்லது $6q + 5$ என்ற வடிவில் அமையும் என யூக்ளிடின் வகுத்தல் துணைத் தேற்றத்தைப் பயன்படுத்தி நிறுவுக.",
-        en: "Show that any positive odd integer is of the form $6q + 1$, or $6q + 3$, or $6q + 5$, where $q$ is some integer.",
-        ans: "Proved by taking $b = 6$ and $r = 0, 1, 2, 3, 4, 5$."
-      },
-      { id: "c10m-u2-5m-int2", cls: "10", subject: "Mathematics", unit: "Unit 2: Numbers & Sequences", exercise: "Ex 2.5", marks: 5, source: "interior",
-        ta: "ஒரு கூட்டுத் தொடர்வரிசையின் 9-வது உறுப்பு பூச்சியம் எனில், அதன் 29-வது உறுப்பு 19-வது உறுப்பின் இரு மடங்கு என நிறுவுக.",
-        en: "If the $9^{\\text{th}}$ term of an A.P. is zero, prove that its $29^{\\text{th}}$ term is double the $19^{\\text{th}}$ term.",
-        ans: "$t_9 = 0 \\Rightarrow a = -8d; t_{29} = 20d = 2(10d) = 2t_{19}$"
-      },
-      { id: "c10m-u2-5m-int3", cls: "10", subject: "Mathematics", unit: "Unit 2: Numbers & Sequences", exercise: "Ex 2.6", marks: 5, source: "interior",
-        ta: "100-க்கும் 500-க்கும் இடையே உள்ள அனைத்து ஒற்றைப்படை இயல் எண்களின் கூடுதல் காண்க.",
-        en: "Find the sum of all odd natural numbers between 100 and 500.",
-        ans: "60000"
-      },
-      { id: "c10m-u2-5m-int4", cls: "10", subject: "Mathematics", unit: "Unit 2: Numbers & Sequences", exercise: "Ex 2.7", marks: 5, source: "interior",
-        ta: "ஒரு பெருக்குத் தொடர்வரிசையின் $p, q, r$-வது உறுப்புகள் முறையே $a, b, c$ எனில் $a^{q-r} \\cdot b^{r-p} \\cdot c^{p-q} = 1$ என நிறுவுக.",
-        en: "If the $p^{\\text{th}}, q^{\\text{th}}$ and $r^{\\text{th}}$ terms of a G.P. are $a, b$ and $c$ respectively, prove that $a^{q-r} \\cdot b^{r-p} \\cdot c^{p-q} = 1$.",
-        ans: "Proved using $t_k = A R^{k-1}$."
-      },
-      { id: "c10m-u2-5m-int5", cls: "10", subject: "Mathematics", unit: "Unit 2: Numbers & Sequences", exercise: "Ex 2.8", marks: 5, source: "interior",
-        ta: "$7 + 77 + 777 + \\dots$ என்ற தொடரின் முதல் $n$ உறுப்புகளின் கூடுதல் காண்க.",
-        en: "Find the sum to $n$ terms of the series $7 + 77 + 777 + \\dots$.",
-        ans: "$\\frac{70(10^n - 1)}{81} - \\frac{7n}{9}$"
-      },
-      { id: "c10m-u2-5m-int6", cls: "10", subject: "Mathematics", unit: "Unit 2: Numbers & Sequences", exercise: "Ex 2.9", marks: 5, source: "interior",
-        ta: "$12^2 + 13^2 + 14^2 + \\dots + 35^2$ என்ற தொடரின் கூடுதல் காண்க.",
-        en: "Find the sum of the series $12^2 + 13^2 + 14^2 + \\dots + 35^2$.",
-        ans: "14404"
-      },
-
-      // --- CLASS 10 MATHS: 8-MARKS (GRAPH & PRACTICAL GEOMETRY) ---
+      // --- CLASS 10 MATHS: 8-MARKS ---
       { id: "c10m-8m-1", cls: "10", subject: "Mathematics", unit: "Unit 3: Algebra (Graph)", exercise: "Ex 3.15", marks: 8, source: "bookback",
         ta: "$xy = 24, x, y > 0$ என்ற வரைபடத்தை வரைக. வரைபடத்தைப் பயன்படுத்தி, (i) $x = 3$ எனில் $y$-ஐக் காண்க மற்றும் (ii) $y = 6$ எனில் $x$-ஐக் காண்க.",
         en: "Graph the following linear function $xy = 24, x, y > 0$. Using the graph find, (i) $y$ when $x = 3$ and (ii) $x$ when $y = 6$.",
@@ -1288,18 +992,272 @@
       }
     ];
 
+    // ==================== CHAPTER 2 FULL INTERIOR GENERATOR (10x1M, 10x2M, 5x5M PER EXERCISE) ====================
+    (function appendChapter2FullInteriorBank() {
+      const u2 = "Unit 2: Numbers & Sequences";
+      const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
+      const lcm = (a, b) => (a * b) / gcd(a, b);
+      const addQ = (id, ex, marks, ta, en, ans, optTa = [], optEn = []) => {
+        DEFAULT_QUESTIONS.push({
+          id, cls: "10", subject: "Mathematics", unit: u2, exercise: ex,
+          marks, source: "interior", ta, en, optTa, optEn, ans
+        });
+      };
+
+      // EX 2.1
+      [[45, 7], [73, 9], [118, 11], [154, 13], [219, 17], [89, 8], [137, 12], [265, 19], [312, 23], [97, 6]].forEach(([a, b], i) => {
+        const r = a % b;
+        const opts = [r, (r + 1) % b, (r + 2) % b, (r + 3) % b];
+        addQ(`u2-ex21-1m-${i+1}`, "Ex 2.1", 1,
+          `யூக்ளிடின் வகுத்தல் துணைத் தேற்றத்தின்படி $${a} = ${b}q + r$ என எழுதும்போது கிடைக்கும் மீதி $r$-ன் மதிப்பு`,
+          `When $${a}$ is written as $${a} = ${b}q + r$ by Euclid's division lemma, the remainder $r$ is`,
+          `(அ) / (a) $${r}$`,
+          [`(அ) $${opts[0]}$`, `(ஆ) $${opts[1]}$`, `(இ) $${opts[2]}$`, `(ஈ) $${opts[3]}$`],
+          [`(a) $${opts[0]}$`, `(b) $${opts[1]}$`, `(c) $${opts[2]}$`, `(d) $${opts[3]}$`]
+        );
+      });
+      [[252, 180], [340, 412], [867, 255], [405, 2520], [504, 1188], [960, 432], [1024, 576], [720, 1080], [616, 32], [1260, 735]].forEach(([a, b], i) => {
+        addQ(`u2-ex21-2m-${i+1}`, "Ex 2.1", 2,
+          `யூக்ளிடின் வகுத்தல் வழிமுறையைப் பயன்படுத்தி $${a}$ மற்றும் $${b}$ ஆகியவற்றின் மீ.பொ.வ (HCF) காண்க.`,
+          `Use Euclid's division algorithm to find the HCF of $${a}$ and $${b}$.`,
+          `$${gcd(a, b)}$`
+        );
+      });
+      [
+        ["445 மற்றும் 572 ஆகிய எண்களை வகுக்கும்போது முறையே மீதி 4 மற்றும் 5-ஐத் தரக்கூடிய மிகப்பெரிய எண்ணைக் காண்க.", "Find the largest number which divides 445 and 572 leaving remainders 4 and 5 respectively.", "63"],
+        ["யூக்ளிடின் வகுத்தல் வழிமுறையைப் பயன்படுத்தி 240, 432 மற்றும் 576 ஆகிய எண்களின் மீ.பொ.வ காண்க.", "Using Euclid's division algorithm, find the HCF of 240, 432 and 576.", "48"],
+        ["எந்தவொரு மிகை முழுவின் வர்க்கத்தையும் 4-ஆல் வகுக்கும்போது மீதி 0 அல்லது 1 மட்டுமே கிடைக்கும் என நிறுவுக.", "Prove that the square of any positive integer leaves remainder 0 or 1 when divided by 4.", "Proved using $a = 4q + r$"],
+        ["$n^2 - n$ என்பது எந்தவொரு மிகை முழு $n$-க்கும் 2-ஆல் வகுபடும் என யூக்ளிடின் வகுத்தல் துணைத் தேற்றத்தைப் பயன்படுத்தி நிறுவுக.", "Prove using Euclid's division lemma that $n^2 - n$ is divisible by 2 for every positive integer $n$.", "Proved for $n = 2q$ and $n = 2q+1$"],
+        ["யூக்ளிடின் வகுத்தல் வழிமுறையைப் பயன்படுத்தி 180, 252 மற்றும் 324 ஆகிய எண்களின் மீ.பொ.வ காண்க.", "Use Euclid's division algorithm to find the HCF of 180, 252 and 324.", "36"]
+      ].forEach(([ta, en, ans], i) => addQ(`u2-ex21-5m-${i+1}`, "Ex 2.1", 5, ta, en, ans));
+
+      // EX 2.2
+      [[140, 4], [156, 4], [504, 6], [720, 7], [1080, 7], [2160, 8], [360, 6], [840, 6], [1260, 6], [2520, 6]].forEach(([n, sumExp], i) => {
+        addQ(`u2-ex22-1m-${i+1}`, "Ex 2.2", 1,
+          `$${n}$-ஐ பகாக் காரணிப்படுத்தும்போது கிடைக்கும் பகா எண்களின் அடுக்குகளின் கூடுதல்`,
+          `The sum of the exponents of the prime factors in the prime factorization of $${n}$ is`,
+          `(ஆ) / (b) $${sumExp}$`,
+          [`(அ) $${sumExp - 1}$`, `(ஆ) $${sumExp}$`, `(இ) $${sumExp + 1}$`, `(ஈ) $${sumExp + 2}$`],
+          [`(a) $${sumExp - 1}$`, `(b) $${sumExp}$`, `(c) $${sumExp + 1}$`, `(d) $${sumExp + 2}$`]
+        );
+      });
+      [[24, 36], [48, 72], [60, 84], [96, 120], [108, 144], [126, 168], [150, 225], [180, 270], [210, 315], [240, 360]].forEach(([a, b], i) => {
+        addQ(`u2-ex22-2m-${i+1}`, "Ex 2.2", 2,
+          `பகாக் காரணிப்படுத்தல் முறையில் $${a}$ மற்றும் $${b}$ ஆகியவற்றின் மீ.பொ.வ மற்றும் மீ.பொ.ம காண்க.`,
+          `Find the HCF and LCM of $${a}$ and $${b}$ by prime factorization method.`,
+          `HCF = $${gcd(a, b)}$, LCM = $${lcm(a, b)}$`
+        );
+      });
+      [
+        ["இரு எண்களின் மீ.பொ.ம ஆனது அவற்றின் மீ.பொ.வ-வின் 6 மடங்காகும். மீ.பொ.வ 12 மற்றும் ஓர் எண் 36 எனில், மற்றோர் எண்ணைக் காண்க.", "The LCM of two numbers is 6 times their HCF. If the HCF is 12 and one of the numbers is 36, find the other number.", "24"],
+        ["$p_1^{x_1} \\times p_2^{x_2} \\times p_3^{x_3} \\times p_4^{x_4} = 113400$ இங்கு $p_1, p_2, p_3, p_4$ என்பன ஏறுவரிசையில் அமைந்த பகா எண்கள் எனில் $p_i$ மற்றும் $x_i$ மதிப்புகளைக் காண்க.", "If $p_1^{x_1} \\times p_2^{x_2} \\times p_3^{x_3} \\times p_4^{x_4} = 113400$ where $p_1, p_2, p_3, p_4$ are primes in ascending order, find $p_i$ and $x_i$.", "$2^3 \\times 3^4 \\times 5^2 \\times 7^1$"],
+        ["24, 36 மற்றும் 48 ஆகிய எண்களால் மீதியின்றி வகுபடும் மிகப்பெரிய 4-இலக்க எண்ணைக் காண்க.", "Find the greatest 4-digit number which is exactly divisible by 24, 36 and 48.", "9936"],
+        ["35, 56 மற்றும் 91 ஆகிய எண்களால் வகுக்கும்போது ஒவ்வொரு முறையும் மீதி 7-ஐத் தரக்கூடிய மிகச்சிறிய எண்ணைக் காண்க.", "Find the smallest number which when divided by 35, 56 and 91 leaves remainder 7 in each case.", "3647"],
+        ["எந்தவொரு இயல் எண் $n$-க்கும் $12^n$ என்ற எண் 0 அல்லது 5 என்ற இலக்கத்தில் முடியுமா? உனது விடையை நியாயப்படுத்துக.", "Can the number $12^n$, $n$ being a natural number, end with the digit 0 or 5? Give reasons.", "No, since 5 is not a prime factor of 12."]
+      ].forEach(([ta, en, ans], i) => addQ(`u2-ex22-5m-${i+1}`, "Ex 2.2", 5, ta, en, ans));
+
+      // EX 2.3
+      [[29, 6], [47, 8], [65, 9], [83, 11], [94, 7], [105, 13], [122, 15], [149, 12], [176, 17], [203, 19]].forEach(([a, m], i) => {
+        const r = a % m;
+        addQ(`u2-ex23-1m-${i+1}`, "Ex 2.3", 1,
+          `$${a} \\equiv x \\pmod{${m}}$ எனில், $x$-ன் மிகச்சிறிய மிகை மதிப்பு`,
+          `If $${a} \\equiv x \\pmod{${m}}$, then the least positive value of $x$ is`,
+          `(இ) / (c) $${r}$`,
+          [`(அ) $${(r + 2) % m}$`, `(ஆ) $${(r + 1) % m}$`, `(இ) $${r}$`, `(ஈ) $${(r + 3) % m}$`],
+          [`(a) $${(r + 2) % m}$`, `(b) $${(r + 1) % m}$`, `(c) $${r}$`, `(d) $${(r + 3) % m}$`]
+        );
+      });
+      [[3, 4, 5], [5, 2, 7], [4, 3, 9], [7, 1, 11], [2, 5, 13], [6, 4, 8], [9, 2, 10], [8, 3, 12], [11, 5, 14], [10, 7, 15]].forEach(([a, b, m], i) => {
+        addQ(`u2-ex23-2m-${i+1}`, "Ex 2.3", 2,
+          `$${a}x \\equiv ${b} \\pmod{${m}}$ என்ற ஒருங்கிசைவின் தீர்வைக் காண்க.`,
+          `Solve the linear congruence $${a}x \\equiv ${b} \\pmod{${m}}$.`,
+          `Check $\\gcd(${a}, ${m})$ divides $${b}$`
+        );
+      });
+      [
+        ["$5^{2026}$-ஐ 7-ஆல் வகுக்கும்போது கிடைக்கும் மீதியைக் காண்க.", "Find the remainder when $5^{2026}$ is divided by 7.", "1"],
+        ["இன்று செவ்வாய்க்கிழமை எனில், 100 நாட்களுக்குப் பிறகு என்ன கிழமையாக இருக்கும்? மேலும் 150 நாட்களுக்கு முன்பு என்ன கிழமையாக இருந்தது?", "If today is Tuesday, what day of the week will it be after 100 days? What day was it 150 days ago?", "Thursday; Saturday"],
+        ["$8x \\equiv 1 \\pmod{11}$ என்ற சமன்பாட்டைத் தீர்க்க.", "Solve $8x \\equiv 1 \\pmod{11}$.", "$x = 11k + 7$"],
+        ["$3^{1000}$-ஐ 13-ஆல் வகுக்கும்போது கிடைக்கும் மீதியைக் காண்க.", "Find the remainder when $3^{1000}$ is divided by 13.", "3"],
+        ["காலை 9 மணிக்கு 15 மணி நேரத்திற்கு முன்பும், 28 மணி நேரத்திற்குப் பிறகும் நேரம் என்னவாக இருக்கும் என மட்டு எண்கணிதத்தைப் பயன்படுத்திக் காண்க.", "Using modular arithmetic, find the time 15 hours before and 28 hours after 9:00 AM.", "6:00 PM; 1:00 PM"]
+      ].forEach(([ta, en, ans], i) => addQ(`u2-ex23-5m-${i+1}`, "Ex 2.3", 5, ta, en, ans));
+
+      // EX 2.4
+      [[2, 3, 5], [3, -1, 6], [4, 2, 7], [5, -3, 4], [6, 1, 8], [7, -2, 5], [3, 4, 6], [2, 5, 7], [4, -3, 9], [5, 2, 10]].forEach(([p, q, n], i) => {
+        const val = p * n + q;
+        addQ(`u2-ex24-1m-${i+1}`, "Ex 2.4", 1,
+          `ஒரு தொடர்வரிசையின் பொது உறுப்பு $a_n = ${p}n ${q >= 0 ? '+ ' + q : q}$ எனில், அதன் $${n}$-வது உறுப்பு`,
+          `If the $n^{\\text{th}}$ term of a sequence is $a_n = ${p}n ${q >= 0 ? '+ ' + q : q}$, then its $${n}^{\\text{th}}$ term is`,
+          `(அ) / (a) $${val}$`,
+          [`(அ) $${val}$`, `(ஆ) $${val + p}$`, `(இ) $${val - p}$`, `(ஈ) $${val + 2}$`],
+          [`(a) $${val}$`, `(b) $${val + p}$`, `(c) $${val - p}$`, `(d) $${val + 2}$`]
+        );
+      });
+      [[2, 1], [3, 2], [4, -1], [5, 3], [2, 5], [3, -4], [6, 1], [4, 3], [5, -2], [7, 1]].forEach(([p, q], i) => {
+        addQ(`u2-ex24-2m-${i+1}`, "Ex 2.4", 2,
+          `$a_n = \\frac{${p}n ${q >= 0 ? '+ ' + q : q}}{n + 2}$ என்ற தொடர்வரிசையின் முதல் நான்கு உறுப்புகளைக் காண்க.`,
+          `Find the first four terms of the sequence whose $n^{\\text{th}}$ term is $a_n = \\frac{${p}n ${q >= 0 ? '+ ' + q : q}}{n + 2}$.`,
+          `$n = 1, 2, 3, 4$ பிரதியிடவும்`
+        );
+      });
+      [
+        ["$a_1 = 1, a_2 = 1$ மற்றும் $a_n = 2a_{n-1} + a_{n-2}, n \\ge 3$ எனில், தொடர்வரிசையின் முதல் ஆறு உறுப்புகளைக் காண்க.", "If $a_1 = 1, a_2 = 1$ and $a_n = 2a_{n-1} + a_{n-2}, n \\ge 3$, find the first six terms of the sequence.", "$1, 1, 3, 7, 17, 41$"],
+        ["$a_n = \\begin{cases} n^2 + 3 & n \\in \\mathbb{N} \\text{ ஒற்றை எண்} \\\\ n^2 + 2n & n \\in \\mathbb{N} \\text{ இரட்டை எண்} \\end{cases}$ எனில் $a_{11}$ மற்றும் $a_{18}$ ஆகியவற்றைக் காண்க.", "Find $a_{11}$ and $a_{18}$ if $a_n = \\begin{cases} n^2 + 3 & n \\text{ is odd} \\\\ n^2 + 2n & n \\text{ is even} \\end{cases}$.", "$a_{11} = 124, a_{18} = 360$"],
+        ["ஒரு தொடர்வரிசையின் பொது உறுப்பு $a_n = (-1)^n (2n + 3)$ எனில், அதன் 5-வது மற்றும் 8-வது உறுப்புகளின் கூடுதல் காண்க.", "If the general term of a sequence is $a_n = (-1)^n (2n + 3)$, find the sum of its $5^{\\text{th}}$ and $8^{\\text{th}}$ terms.", "$-13 + 19 = 6$"],
+        ["$a_1 = 2, a_2 = 3$ மற்றும் $a_n = a_{n-1} + 2a_{n-2}, n > 2$ என வரையறுக்கப்பட்ட தொடர்வரிசையின் முதல் 5 உறுப்புகளைக் காண்க.", "Find the first 5 terms of the sequence defined by $a_1 = 2, a_2 = 3$ and $a_n = a_{n-1} + 2a_{n-2}$ for $n > 2$.", "$2, 3, 7, 13, 27$"],
+        ["$a_n = \\frac{n(n+1)(n+2)}{6}$ என்ற தொடர்வரிசையின் 6-வது மற்றும் 10-வது உறுப்புகளைக் காண்க.", "Find the $6^{\\text{th}}$ and $10^{\\text{th}}$ terms of the sequence $a_n = \\frac{n(n+1)(n+2)}{6}$.", "$56$ and $220$"]
+      ].forEach(([ta, en, ans], i) => addQ(`u2-ex24-5m-${i+1}`, "Ex 2.4", 5, ta, en, ans));
+
+      // EX 2.5
+      [[5, 3, 12], [7, 4, 15], [10, -2, 11], [2, 6, 20], [15, 5, 18], [4, 7, 14], [12, -3, 16], [8, 9, 10], [20, -4, 13], [3, 8, 25]].forEach(([a, d, n], i) => {
+        const tn = a + (n - 1) * d;
+        addQ(`u2-ex25-1m-${i+1}`, "Ex 2.5", 1,
+          `முதல் உறுப்பு $${a}$ மற்றும் பொது வித்தியாசம் $${d}$ கொண்ட கூட்டுத் தொடர்வரிசையின் $${n}$-வது உறுப்பு`,
+          `The $${n}^{\\text{th}}$ term of an A.P. with first term $${a}$ and common difference $${d}$ is`,
+          `(ஆ) / (b) $${tn}$`,
+          [`(அ) $${tn - d}$`, `(ஆ) $${tn}$`, `(இ) $${tn + d}$`, `(ஈ) $${tn + 2d}$`],
+          [`(a) $${tn - d}$`, `(b) $${tn}$`, `(c) $${tn + d}$`, `(d) $${tn + 2d}$`]
+        );
+      });
+      [[4, 9, 14, 104], [7, 13, 19, 205], [10, 14, 18, 126], [3, 8, 13, 253], [6, 13, 20, 216], [11, 17, 23, 305], [5, 11, 17, 185], [8, 15, 22, 218], [2, 9, 16, 142], [9, 16, 23, 289]].forEach(([t1, t2, t3, last], i) => {
+        const d = t2 - t1;
+        const n = (last - t1) / d + 1;
+        addQ(`u2-ex25-2m-${i+1}`, "Ex 2.5", 2,
+          `$${t1}, ${t2}, ${t3}, \\dots, ${last}$ என்ற கூட்டுத் தொடர்வரிசையில் உள்ள உறுப்புகளின் எண்ணிக்கையைக் காண்க.`,
+          `Find the number of terms in the A.P. $${t1}, ${t2}, ${t3}, \\dots, ${last}$.`,
+          `$n = ${n}$`
+        );
+      });
+      [
+        ["ஒரு கூட்டுத் தொடர்வரிசையின் 7-வது உறுப்பு $-1$ மற்றும் 16-வது உறுப்பு $17$ எனில், அதன் பொது உறுப்பைக் காண்க.", "If the $7^{\\text{th}}$ term of an A.P. is $-1$ and its $16^{\\text{th}}$ term is $17$, find its general term.", "$t_n = 2n - 15$"],
+        ["ஒரு கூட்டுத் தொடர்வரிசையில் அமைந்த நான்கு அடுத்தடுத்த உறுப்புகளின் கூடுதல் 28 மற்றும் அவற்றின் வர்க்கங்களின் கூடுதல் 276 எனில், அந்த நான்கு எண்களைக் காண்க.", "The sum of four consecutive terms in an A.P. is 28 and the sum of their squares is 276. Find the four numbers.", "$1, 5, 9, 13$"],
+        ["ஒரு கூட்டுத் தொடர்வரிசையின் $m$-வது உறுப்பு $\\frac{1}{n}$ மற்றும் $n$-வது உறுப்பு $\\frac{1}{m}$ எனில், அதன் $(mn)$-வது உறுப்பு 1 என நிறுவுக.", "If the $m^{\\text{th}}$ term of an A.P. is $\\frac{1}{n}$ and $n^{\\text{th}}$ term is $\\frac{1}{m}$, show that its $(mn)^{\\text{th}}$ term is 1.", "Proved"],
+        ["$a, b, c$ என்பன ஒரு கூட்டுத் தொடர்வரிசையில் இருந்தால், $(a - c)^2 = 4(b^2 - ac)$ என நிறுவுக.", "If $a, b, c$ are in A.P., prove that $(a - c)^2 = 4(b^2 - ac)$.", "Proved using $2b = a + c$"],
+        ["இரண்டு கூட்டுத் தொடர்வரிசைகளுக்கு ஒரே பொது வித்தியாசம் உள்ளது. அவற்றின் முதல் உறுப்புகள் முறையே 3 மற்றும் 8 எனில், 20-வது உறுப்புகளின் வித்தியாசம் என்ன?", "Two A.P.s have the same common difference. Their first terms are 3 and 8 respectively. Find the difference between their $20^{\\text{th}}$ terms.", "5"]
+      ].forEach(([ta, en, ans], i) => addQ(`u2-ex25-5m-${i+1}`, "Ex 2.5", 5, ta, en, ans));
+
+      // EX 2.6
+      [[2, 3, 10], [5, 4, 12], [1, 6, 15], [4, 5, 16], [3, 7, 14], [10, 2, 20], [6, 4, 11], [8, 3, 18], [7, 5, 10], [9, 2, 25]].forEach(([a, d, n], i) => {
+        const sn = (n / 2) * (2 * a + (n - 1) * d);
+        addQ(`u2-ex26-1m-${i+1}`, "Ex 2.6", 1,
+          `முதல் உறுப்பு $${a}$ மற்றும் பொது வித்தியாசம் $${d}$ கொண்ட கூட்டுத் தொடர்வரிசையின் முதல் $${n}$ உறுப்புகளின் கூடுதல்`,
+          `The sum of first $${n}$ terms of an A.P. with first term $${a}$ and common difference $${d}$ is`,
+          `(இ) / (c) $${sn}$`,
+          [`(அ) $${sn - 10}$`, `(ஆ) $${sn + 10}$`, `(இ) $${sn}$`, `(ஈ) $${sn + 20}$`],
+          [`(a) $${sn - 10}$`, `(b) $${sn + 10}$`, `(c) $${sn}$`, `(d) $${sn + 20}$`]
+        );
+      });
+      [[3, 7, 11, 20], [5, 9, 13, 25], [2, 8, 14, 18], [10, 15, 20, 30], [4, 11, 18, 16], [1, 5, 9, 40], [12, 16, 20, 22], [7, 12, 17, 24], [6, 10, 14, 28], [9, 15, 21, 15]].forEach(([t1, t2, t3, n], i) => {
+        const d = t2 - t1;
+        const sn = (n / 2) * (2 * t1 + (n - 1) * d);
+        addQ(`u2-ex26-2m-${i+1}`, "Ex 2.6", 2,
+          `$${t1} + ${t2} + ${t3} + \\dots$ என்ற கூட்டுத் தொடரின் முதல் $${n}$ உறுப்புகளின் கூடுதல் காண்க.`,
+          `Find the sum of first $${n}$ terms of the A.P. $${t1} + ${t2} + ${t3} + \\dots$.`,
+          `$S_{${n}} = ${sn}$`
+        );
+      });
+      [
+        ["ஒரு கூட்டுத் தொடர்வரிசையின் முதல் 14 உறுப்புகளின் கூடுதல் 1050 மற்றும் முதல் உறுப்பு 10 எனில், 20-வது உறுப்பைக் காண்க.", "If the sum of first 14 terms of an A.P. is 1050 and its first term is 10, find the $20^{\\text{th}}$ term.", "200"],
+        ["200-க்கும் 600-க்கும் இடையே 9-ஆல் வகுபடும் அனைத்து இயல் எண்களின் கூடுதல் காண்க.", "Find the sum of all natural numbers between 200 and 600 which are divisible by 9.", "17550"],
+        ["ஒரு கூட்டுத் தொடர்வரிசையின் முதல் $n$ உறுப்புகளின் கூடுதல் $S_n = 3n^2 + 5n$ எனில், அத்தொடர்வரிசையின் 15-வது உறுப்பைக் காண்க.", "If the sum of first $n$ terms of an A.P. is $S_n = 3n^2 + 5n$, find its $15^{\\text{th}}$ term.", "92"],
+        ["50-க்கும் 300-க்கும் இடையே 6-ஆல் வகுபடும் அனைத்து இயல் எண்களின் கூடுதல் காண்க.", "Find the sum of all natural numbers between 50 and 300 which are divisible by 6.", "7308"],
+        ["ஒரு கூட்டுத் தொடர்வரிசையின் முதல் 7 உறுப்புகளின் கூடுதல் 49 மற்றும் முதல் 17 உறுப்புகளின் கூடுதல் 289 எனில், முதல் $n$ உறுப்புகளின் கூடுதல் காண்க.", "If the sum of first 7 terms of an A.P. is 49 and that of 17 terms is 289, find the sum of first $n$ terms.", "$n^2$"]
+      ].forEach(([ta, en, ans], i) => addQ(`u2-ex26-5m-${i+1}`, "Ex 2.6", 5, ta, en, ans));
+
+      // EX 2.7
+      [[2, 3, 5], [3, 2, 6], [5, 2, 7], [4, 3, 4], [1, 4, 5], [6, 2, 6], [2, 5, 4], [7, 2, 5], [3, 3, 5], [10, 2, 6]].forEach(([a, r, n], i) => {
+        const tn = a * Math.pow(r, n - 1);
+        addQ(`u2-ex27-1m-${i+1}`, "Ex 2.7", 1,
+          `முதல் உறுப்பு $${a}$ மற்றும் பொது விகிதம் $${r}$ கொண்ட பெருக்குத் தொடர்வரிசையின் $${n}$-வது உறுப்பு`,
+          `The $${n}^{\\text{th}}$ term of a G.P. with first term $${a}$ and common ratio $${r}$ is`,
+          `(அ) / (a) $${tn}$`,
+          [`(அ) $${tn}$`, `(ஆ) $${tn * r}$`, `(இ) $${Math.floor(tn / r)}$`, `(ஈ) $${tn + r}$`],
+          [`(a) $${tn}$`, `(b) $${tn * r}$`, `(c) $${Math.floor(tn / r)}$`, `(d) $${tn + r}$`]
+        );
+      });
+      [[2, 6, 18, 4374], [3, 6, 12, 768], [5, 10, 20, 2560], [4, 12, 36, 2916], [1, 3, 9, 2187], [7, 14, 28, 896], [2, 8, 32, 2048], [6, 12, 24, 1536], [3, 9, 27, 6561], [5, 15, 45, 3645]].forEach(([t1, t2, t3, last], i) => {
+        const r = t2 / t1;
+        const n = Math.round(Math.log(last / t1) / Math.log(r)) + 1;
+        addQ(`u2-ex27-2m-${i+1}`, "Ex 2.7", 2,
+          `$${t1}, ${t2}, ${t3}, \\dots, ${last}$ என்ற பெருக்குத் தொடர்வரிசையில் உள்ள உறுப்புகளின் எண்ணிக்கையைக் காண்க.`,
+          `Find the number of terms in the G.P. $${t1}, ${t2}, ${t3}, \\dots, ${last}$.`,
+          `$n = ${n}$`
+        );
+      });
+      [
+        ["ஒரு பெருக்குத் தொடர்வரிசையில் அடுத்தடுத்த மூன்று உறுப்புகளின் பெருக்கற்பலன் 216 மற்றும் அவற்றின் கூடுதல் 19 எனில், அந்த மூன்று உறுப்புகளைக் காண்க.", "The product of three consecutive terms of a G.P. is 216 and their sum is 19. Find the three terms.", "$4, 6, 9$ or $9, 6, 4$"],
+        ["ஒரு பெருக்குத் தொடர்வரிசையின் 5-வது உறுப்பு 48 மற்றும் 8-வது உறுப்பு 384 எனில், அத்தொடர்வரிசையின் 10-வது உறுப்பைக் காண்க.", "If the $5^{\\text{th}}$ term of a G.P. is 48 and $8^{\\text{th}}$ term is 384, find its $10^{\\text{th}}$ term.", "1536"],
+        ["$a, b, c$ என்பன ஒரு பெருக்குத் தொடர்வரிசையில் இருந்தால், $(a^2 + b^2)(b^2 + c^2) = (ab + bc)^2$ என நிறுவுக.", "If $a, b, c$ are in G.P., prove that $(a^2 + b^2)(b^2 + c^2) = (ab + bc)^2$.", "Proved using $b^2 = ac$"],
+        ["ஒரு பெருக்குத் தொடர்வரிசையின் 4-வது, 7-வது மற்றும் 10-வது உறுப்புகள் முறையே $x, y, z$ எனில் $y^2 = xz$ என நிறுவுக.", "If the $4^{\\text{th}}, 7^{\\text{th}}$ and $10^{\\text{th}}$ terms of a G.P. are $x, y, z$ respectively, prove that $y^2 = xz$.", "Proved"],
+        ["$x - 2, x + 2$ மற்றும் $x + 10$ என்பன ஒரு பெருக்குத் தொடர்வரிசையின் தொடர்ச்சியான மூன்று உறுப்புகள் எனில் $x$-ன் மதிப்பையும் அந்த மூன்று உறுப்புகளையும் காண்க.", "If $x - 2, x + 2$ and $x + 10$ are consecutive terms of a G.P., find $x$ and the three terms.", "$x = 6$; terms: $4, 8, 16$"]
+      ].forEach(([ta, en, ans], i) => addQ(`u2-ex27-5m-${i+1}`, "Ex 2.7", 5, ta, en, ans));
+
+      // EX 2.8
+      [[4, 2], [6, 3], [8, 4], [10, 5], [12, 4], [15, 5], [18, 6], [20, 5], [24, 8], [27, 9]].forEach(([t1, t2], i) => {
+        const r = t2 / t1;
+        const sumInf = Math.round(t1 / (1 - r));
+        addQ(`u2-ex28-1m-${i+1}`, "Ex 2.8", 1,
+          `$${t1} + ${t2} + \\dots \\infty$ என்ற முடிவுறாப் பெருக்குத் தொடரின் கூடுதல்`,
+          `The sum to infinity of the geometric series $${t1} + ${t2} + \\dots \\infty$ is`,
+          `(ஈ) / (d) $${sumInf}$`,
+          [`(அ) $${sumInf - 4}$`, `(ஆ) $${sumInf + 4}$`, `(இ) $${t1 * 2}$`, `(ஈ) $${sumInf}$`],
+          [`(a) $${sumInf - 4}$`, `(b) $${sumInf + 4}$`, `(c) $${t1 * 2}$`, `(d) $${sumInf}$`]
+        );
+      });
+      [[3, 6, 12, 8], [2, 6, 18, 6], [5, 10, 20, 7], [4, 8, 16, 9], [1, 2, 4, 10], [3, 9, 27, 5], [2, 10, 50, 5], [6, 12, 24, 6], [7, 14, 28, 7], [4, 12, 36, 5]].forEach(([t1, t2, t3, n], i) => {
+        const r = t2 / t1;
+        const sn = t1 * (Math.pow(r, n) - 1) / (r - 1);
+        addQ(`u2-ex28-2m-${i+1}`, "Ex 2.8", 2,
+          `$${t1} + ${t2} + ${t3} + \\dots$ என்ற பெருக்குத் தொடரின் முதல் $${n}$ உறுப்புகளின் கூடுதல் காண்க.`,
+          `Find the sum of first $${n}$ terms of the G.P. $${t1} + ${t2} + ${t3} + \\dots$.`,
+          `$S_{${n}} = ${sn}$`
+        );
+      });
+      [
+        ["$4 + 44 + 444 + \\dots$ என்ற தொடரின் முதல் $n$ உறுப்புகளின் கூடுதல் காண்க.", "Find the sum to $n$ terms of the series $4 + 44 + 444 + \\dots$.", "$\\frac{40(10^n - 1)}{81} - \\frac{4n}{9}$"],
+        ["$6 + 66 + 666 + \\dots$ என்ற தொடரின் முதல் $n$ உறுப்புகளின் கூடுதல் காண்க.", "Find the sum to $n$ terms of the series $6 + 66 + 666 + \\dots$.", "$\\frac{60(10^n - 1)}{81} - \\frac{6n}{9}$"],
+        ["$0.4 + 0.44 + 0.444 + \\dots$ என்ற தொடரின் முதல் $n$ உறுப்புகளின் கூடுதல் காண்க.", "Find the sum to $n$ terms of the series $0.4 + 0.44 + 0.444 + \\dots$.", "$\\frac{4n}{9} - \\frac{4}{81}(1 - 10^{-n})$"],
+        ["ஒரு முடிவுறாப் பெருக்குத் தொடரின் கூடுதல் 15 மற்றும் அதன் உறுப்புகளின் வர்க்கங்களின் கூடுதல் 45 எனில், அத்தொடரைக் காண்க.", "The sum of an infinite G.P. is 15 and the sum of the squares of its terms is 45. Find the series.", "$5 + \\frac{10}{3} + \\frac{20}{9} + \\dots$"],
+        ["$1 + 3 + 9 + 27 + \\dots$ என்ற தொடரின் எத்தனை உறுப்புகளைக் கூட்டினால் கூடுதல் 1093 கிடைக்கும்?", "How many terms of the series $1 + 3 + 9 + 27 + \\dots$ must be taken so that their sum is 1093?", "$n = 7$"]
+      ].forEach(([ta, en, ans], i) => addQ(`u2-ex28-5m-${i+1}`, "Ex 2.8", 5, ta, en, ans));
+
+      // EX 2.9
+      [10, 12, 15, 20, 25, 30, 40, 50, 60, 100].forEach((n, i) => {
+        const sumN = (n * (n + 1)) / 2;
+        addQ(`u2-ex29-1m-${i+1}`, "Ex 2.9", 1,
+          `$1 + 2 + 3 + \\dots + ${n}$-ன் மதிப்பு`,
+          `The value of $1 + 2 + 3 + \\dots + ${n}$ is`,
+          `(ஆ) / (b) $${sumN}$`,
+          [`(அ) $${sumN - n}$`, `(ஆ) $${sumN}$`, `(இ) $${sumN + n}$`, `(ஈ) $${n * n}$`],
+          [`(a) $${sumN - n}$`, `(b) $${sumN}$`, `(c) $${sumN + n}$`, `(d) $${n * n}$`]
+        );
+      });
+      [8, 10, 12, 14, 15, 16, 18, 20, 22, 25].forEach((n, i) => {
+        const sumSq = (n * (n + 1) * (2 * n + 1)) / 6;
+        addQ(`u2-ex29-2m-${i+1}`, "Ex 2.9", 2,
+          `$1^2 + 2^2 + 3^2 + \\dots + ${n}^2$ என்ற தொடரின் கூடுதல் காண்க.`,
+          `Find the sum of the series $1^2 + 2^2 + 3^2 + \\dots + ${n}^2$.`,
+          `$${sumSq}$`
+        );
+      });
+      [
+        ["$16 + 17 + 18 + \\dots + 75$ என்ற தொடரின் கூடுதல் காண்க.", "Find the sum of the series $16 + 17 + 18 + \\dots + 75$.", "2730"],
+        ["$10^3 + 11^3 + 12^3 + \\dots + 20^3$ என்ற தொடரின் கூடுதல் காண்க.", "Find the sum of the series $10^3 + 11^3 + 12^3 + \\dots + 20^3$.", "42075"],
+        ["$1^3 + 2^3 + 3^3 + \\dots + n^3 = 3025$ எனில் $1 + 2 + 3 + \\dots + n$-ன் மதிப்பு மற்றும் $n$-ன் மதிப்பு காண்க.", "If $1^3 + 2^3 + 3^3 + \\dots + n^3 = 3025$, find the value of $1 + 2 + 3 + \\dots + n$ and $n$.", "Sum = 55, $n = 10$"],
+        ["$2^2 + 4^2 + 6^2 + \\dots + 20^2$ என்ற தொடரின் கூடுதல் காண்க.", "Find the sum of the series $2^2 + 4^2 + 6^2 + \\dots + 20^2$.", "1540"],
+        ["$1^2 + 3^2 + 5^2 + \\dots + 19^2$ என்ற தொடரின் கூடுதல் காண்க.", "Find the sum of the series $1^2 + 3^2 + 5^2 + \\dots + 19^2$.", "1330"]
+      ].forEach(([ta, en, ans], i) => addQ(`u2-ex29-5m-${i+1}`, "Ex 2.9", 5, ta, en, ans));
+    })();
+
     // ==================== STATE & SECURITY CONFIG ====================
     let currentUser = { role: 'admin', cls: 'ALL', subject: 'ALL' };
     let currentMedium = 'bilingual';
     let currentPaperFont = 'times';
     let customLogoDataUrl = null;
-    let detectedUserIp = 'Checking...';
     let supabaseClient = null;
     let cloudSessionUser = null;
 
     let SECURITY_CONFIG = {
-      enforceIpForStaff: false,
-      allowedCampusIps: '',
       supabaseUrl: '',
       supabaseAnonKey: ''
     };
@@ -1321,37 +1279,75 @@
     let SWAP_TARGET = { partKey: null, index: -1, scope: 'exercise' };
 
     // ==================== INITIALIZATION ====================
-    window.addEventListener('DOMContentLoaded', async () => {
-      document.getElementById('login-logo-holder').innerHTML = HHSS_CREST_SVG;
-      document.getElementById('navbar-logo-holder').innerHTML = HHSS_CREST_SVG;
+    function bootPortalApp() {
+      try {
+        const loginLogo = document.getElementById('login-logo-holder');
+        const navLogo = document.getElementById('navbar-logo-holder');
+        if (loginLogo) loginLogo.innerHTML = HHSS_CREST_SVG;
+        if (navLogo) navLogo.innerHTML = HHSS_CREST_SVG;
 
-      loadSecurityConfig();
-      loadQuestionBank();
-      initSupabaseClient();
-      await detectPublicIpAddress();
+        loadSecurityConfig();
+        loadQuestionBank();
+        initSupabaseClient();
 
-      populateSyllabusFilters();
-      updateBlueprintTotals();
-      generateQuestionPaper(false);
-      renderBankTable();
-    });
+        populateSyllabusFilters();
+        updateBlueprintTotals();
+        generateQuestionPaper(false);
+        renderBankTable();
+      } catch (err) {
+        console.error('Boot error:', err);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', bootPortalApp);
+    } else {
+      bootPortalApp();
+    }
 
     function showToast(msg) {
       const box = document.getElementById('toast-box');
+      if (!box) return;
       box.textContent = msg;
       box.classList.remove('hidden');
-      clearTimeout(box._timer);
-      box._timer = setTimeout(() => box.classList.add('hidden'), 3200);
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
     }
 
-    // ==================== SECURITY & SUPABASE CLOUD SYNC ====================
+    // ==================== SUPABASE & SECURITY CONFIG ====================
     function loadSecurityConfig() {
       try {
         const raw = localStorage.getItem(SECURITY_KEY);
         if (raw) {
-          SECURITY_CONFIG = { ...SECURITY_CONFIG, ...JSON.parse(raw) };
+          const parsed = JSON.parse(raw);
+          SECURITY_CONFIG = { ...SECURITY_CONFIG, ...parsed };
         }
       } catch (e) {}
+    }
+
+    function openSecurityModal() {
+      document.getElementById('sec-sb-url').value = SECURITY_CONFIG.supabaseUrl || '';
+      document.getElementById('sec-sb-key').value = SECURITY_CONFIG.supabaseAnonKey || '';
+      const modal = document.getElementById('security-modal');
+      modal.classList.remove('hidden');
+      modal.style.display = 'flex';
+    }
+
+    function closeSecurityModal() {
+      const modal = document.getElementById('security-modal');
+      modal.classList.add('hidden');
+      modal.style.display = 'none';
+    }
+
+    function saveSecuritySettings() {
+      SECURITY_CONFIG.supabaseUrl = document.getElementById('sec-sb-url').value.trim();
+      SECURITY_CONFIG.supabaseAnonKey = document.getElementById('sec-sb-key').value.trim();
+      try {
+        localStorage.setItem(SECURITY_KEY, JSON.stringify(SECURITY_CONFIG));
+      } catch (e) {}
+      initSupabaseClient();
+      closeSecurityModal();
+      showToast('Supabase configuration saved.');
     }
 
     function initSupabaseClient() {
@@ -1359,126 +1355,93 @@
       const cloudFields = document.getElementById('cloud-login-fields');
       const localFields = document.getElementById('local-login-fields');
       const syncBtn = document.getElementById('btn-sync-cloud-now');
+      const toggleBtn = document.getElementById('btn-toggle-login-mode');
 
       if (SECURITY_CONFIG.supabaseUrl && SECURITY_CONFIG.supabaseAnonKey && window.supabase) {
         try {
           supabaseClient = window.supabase.createClient(SECURITY_CONFIG.supabaseUrl, SECURITY_CONFIG.supabaseAnonKey);
-          modeLabel.textContent = 'Supabase Cloud Auth Active';
+          modeLabel.textContent = 'Supabase Cloud Active';
           modeLabel.className = 'text-emerald-700 font-extrabold';
           cloudFields.classList.remove('hidden');
           localFields.classList.add('hidden');
-          syncBtn.classList.remove('hidden');
+          if (toggleBtn) {
+            toggleBtn.classList.remove('hidden');
+            toggleBtn.textContent = 'Use Local Offline Login';
+          }
+          if (syncBtn && currentUser.role === 'admin') syncBtn.classList.remove('hidden');
           fetchQuestionsFromCloud();
         } catch (err) {
-          console.error('Supabase init error:', err);
+          supabaseClient = null;
+          modeLabel.textContent = 'Local Offline Mode';
+          cloudFields.classList.add('hidden');
+          localFields.classList.remove('hidden');
+          if (toggleBtn) toggleBtn.classList.add('hidden');
         }
       } else {
         supabaseClient = null;
         modeLabel.textContent = 'Local Offline Mode';
-        modeLabel.className = 'text-slate-700 font-bold';
+        modeLabel.className = 'text-slate-800 font-bold';
         cloudFields.classList.add('hidden');
         localFields.classList.remove('hidden');
-        syncBtn.classList.add('hidden');
+        if (toggleBtn) toggleBtn.classList.add('hidden');
+        if (syncBtn) syncBtn.classList.add('hidden');
       }
     }
 
-    async function detectPublicIpAddress() {
-      try {
-        const res = await fetch('https://api.ipify.org?format=json');
-        const data = await res.json();
-        detectedUserIp = data.ip || 'Unknown';
-      } catch (e) {
-        detectedUserIp = 'Offline / Localhost';
+    function toggleLoginFormMode() {
+      const cloudFields = document.getElementById('cloud-login-fields');
+      const localFields = document.getElementById('local-login-fields');
+      const toggleBtn = document.getElementById('btn-toggle-login-mode');
+      const errBox = document.getElementById('login-error-msg');
+      errBox.classList.add('hidden');
+
+      if (cloudFields.classList.contains('hidden')) {
+        cloudFields.classList.remove('hidden');
+        localFields.classList.add('hidden');
+        toggleBtn.textContent = 'Use Local Offline Login';
+      } else {
+        cloudFields.classList.add('hidden');
+        localFields.classList.remove('hidden');
+        toggleBtn.textContent = 'Back to Supabase Cloud Login';
       }
-      const badge = document.getElementById('detected-ip-badge');
-      const secIp = document.getElementById('sec-current-ip');
-      if (badge) badge.textContent = `IP: ${detectedUserIp}`;
-      if (secIp) secIp.textContent = detectedUserIp;
-    }
-
-    function isCampusIpAllowed() {
-      if (!SECURITY_CONFIG.enforceIpForStaff) return true;
-      const list = (SECURITY_CONFIG.allowedCampusIps || '')
-        .split(',')
-        .map(s => s.trim())
-        .filter(Boolean);
-      if (list.length === 0) return true;
-      return list.includes(detectedUserIp);
-    }
-
-    function openSecurityModal() {
-      if (currentUser.role !== 'admin') {
-        showToast('Only the Director / Admin can configure Cloud & Campus IP Lock.');
-        return;
-      }
-      document.getElementById('sec-enforce-ip').checked = !!SECURITY_CONFIG.enforceIpForStaff;
-      document.getElementById('sec-allowed-ips').value = SECURITY_CONFIG.allowedCampusIps || '';
-      document.getElementById('sec-sb-url').value = SECURITY_CONFIG.supabaseUrl || '';
-      document.getElementById('sec-sb-key').value = SECURITY_CONFIG.supabaseAnonKey || '';
-      document.getElementById('sec-current-ip').textContent = detectedUserIp;
-      document.getElementById('security-modal').classList.remove('hidden');
-    }
-
-    function closeSecurityModal() {
-      document.getElementById('security-modal').classList.add('hidden');
-    }
-
-    function useMyCurrentIp() {
-      const inp = document.getElementById('sec-allowed-ips');
-      const existing = inp.value.split(',').map(s => s.trim()).filter(Boolean);
-      if (detectedUserIp && !existing.includes(detectedUserIp)) {
-        existing.push(detectedUserIp);
-      }
-      inp.value = existing.join(', ');
-    }
-
-    function saveSecuritySettings() {
-      SECURITY_CONFIG = {
-        enforceIpForStaff: document.getElementById('sec-enforce-ip').checked,
-        allowedCampusIps: document.getElementById('sec-allowed-ips').value.trim(),
-        supabaseUrl: document.getElementById('sec-sb-url').value.trim(),
-        supabaseAnonKey: document.getElementById('sec-sb-key').value.trim()
-      };
-      localStorage.setItem(SECURITY_KEY, JSON.stringify(SECURITY_CONFIG));
-      initSupabaseClient();
-      closeSecurityModal();
-      showToast('Security & Cloud configuration saved!');
     }
 
     async function fetchQuestionsFromCloud() {
       if (!supabaseClient) return;
       try {
         const { data, error } = await supabaseClient.from('questions').select('*');
-        if (!error && Array.isArray(data) && data.length > 0) {
-          QUESTION_BANK = data.map(row => ({
-            id: row.id,
-            cls: row.cls,
-            subject: row.subject,
-            unit: row.unit,
-            exercise: row.exercise,
-            marks: Number(row.marks),
-            source: row.source,
-            ta: row.ta || '',
-            en: row.en || '',
-            optTa: row.opt_ta || [],
-            optEn: row.opt_en || [],
-            ans: row.ans || ''
-          }));
-          saveQuestionBank(false);
-          populateSyllabusFilters();
-          generateQuestionPaper(false);
-          renderBankTable();
-          showToast(`Synced ${QUESTION_BANK.length} questions from Supabase Cloud`);
-        }
-      } catch (err) {
-        console.warn('Cloud fetch skipped:', err);
-      }
+        if (error || !data || !data.length) return;
+        const mapped = data.map(row => ({
+          id: row.id,
+          cls: String(row.cls || '10'),
+          subject: row.subject || 'Mathematics',
+          unit: row.unit || 'Unit 1',
+          exercise: row.exercise || 'Ex 1.1',
+          marks: Number(row.marks || 2),
+          source: row.source || 'bookback',
+          ta: row.ta || '',
+          en: row.en || '',
+          optTa: Array.isArray(row.opt_ta) ? row.opt_ta : [],
+          optEn: Array.isArray(row.opt_en) ? row.opt_en : [],
+          ans: row.ans || ''
+        }));
+        const byId = new Map(QUESTION_BANK.map(q => [q.id, q]));
+        mapped.forEach(q => byId.set(q.id, q));
+        QUESTION_BANK = Array.from(byId.values());
+        saveQuestionBank(false);
+        populateSyllabusFilters();
+        renderBankTable();
+        showToast(`Synced ${mapped.length} questions from Supabase Cloud.`);
+      } catch (e) {}
     }
 
-    async function syncBankToCloud(manual = false) {
-      if (!supabaseClient) return;
+    async function syncBankToCloud(showAlert = false) {
+      if (!supabaseClient) {
+        if (showAlert) showToast('Configure Supabase URL & Key first.');
+        return;
+      }
       try {
-        const payload = QUESTION_BANK.map(q => ({
+        const rows = QUESTION_BANK.map(q => ({
           id: q.id,
           cls: q.cls,
           subject: q.subject,
@@ -1492,74 +1455,93 @@
           opt_en: q.optEn || [],
           ans: q.ans || ''
         }));
-        const { error } = await supabaseClient.from('questions').upsert(payload, { onConflict: 'id' });
+        const { error } = await supabaseClient.from('questions').upsert(rows, { onConflict: 'id' });
         if (error) {
-          if (manual) showToast('Cloud Sync Error: ' + error.message);
-        } else if (manual) {
-          showToast(`Synced all ${payload.length} questions to Supabase Cloud!`);
+          if (showAlert) showToast('Cloud sync error: ' + error.message);
+        } else if (showAlert) {
+          showToast(`Uploaded ${rows.length} questions to Supabase Cloud!`);
         }
-      } catch (err) {
-        if (manual) showToast('Cloud sync failed.');
+      } catch (e) {
+        if (showAlert) showToast('Cloud sync failed.');
       }
     }
 
     // ==================== LOGIN & ROLE-BASED ACCESS CONTROL ====================
     function openLoginModal() {
       document.getElementById('login-error-msg').classList.add('hidden');
-      document.getElementById('login-modal').classList.remove('hidden');
+      const modal = document.getElementById('login-modal');
+      modal.classList.remove('hidden');
+      modal.style.display = 'flex';
     }
 
     function onLoginRoleChange() {
       const role = document.getElementById('login-role').value;
-      const profileWrap = document.getElementById('login-profile-wrap');
-      const passInput = document.getElementById('login-pass');
+      const wrap = document.getElementById('login-profile-wrap');
+      const passInp = document.getElementById('login-pass');
       if (role === 'staff') {
-        profileWrap.classList.remove('hidden');
-        passInput.value = 'staff123';
+        wrap.classList.remove('hidden');
+        passInp.value = 'staff123';
       } else {
-        profileWrap.classList.add('hidden');
-        passInput.value = 'admin123';
+        wrap.classList.add('hidden');
+        passInp.value = 'admin123';
       }
     }
 
     function showLoginError(msg) {
-      const err = document.getElementById('login-error-msg');
-      err.textContent = msg;
-      err.classList.remove('hidden');
+      const el = document.getElementById('login-error-msg');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
     }
 
     async function performCloudLogin() {
-      if (!supabaseClient) return;
+      if (!supabaseClient) {
+        showLoginError('Supabase is not configured yet. Click "Use Local Offline Login" or configure Supabase.');
+        return;
+      }
       const email = document.getElementById('cloud-email').value.trim();
       const password = document.getElementById('cloud-password').value;
+      const btn = document.getElementById('btn-cloud-signin');
       if (!email || !password) {
-        showLoginError('Please enter both Email and Password.');
+        showLoginError('Please enter both email and password.');
         return;
       }
-      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-      if (error) {
-        showLoginError(error.message);
-        return;
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Signing in...';
       }
-      cloudSessionUser = data.user;
-      const { data: profile } = await supabaseClient
-        .from('profiles')
-        .select('*')
-        .eq('id', data.user.id)
-        .single();
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error || !data || !data.user) {
+          showLoginError(error ? error.message : 'Invalid Supabase credentials.');
+          return;
+        }
+        cloudSessionUser = data.user;
 
-      const role = profile?.role || 'staff';
-      const cls = profile?.assigned_class || '10';
-      const subject = profile?.assigned_subject || 'Mathematics';
+        let profile = null;
+        try {
+          const res = await supabaseClient
+            .from('profiles')
+            .select('role, assigned_class, assigned_subject')
+            .eq('id', data.user.id)
+            .single();
+          profile = res.data;
+        } catch (profErr) {}
 
-      if (role === 'staff' && !isCampusIpAllowed()) {
-        await supabaseClient.auth.signOut();
-        showLoginError(`Access Denied: Subject Teachers can only log in from the School Campus Wi-Fi. Your current IP (${detectedUserIp}) is outside the school network.`);
-        return;
+        const role = (profile && profile.role) || 'admin';
+        const cls = (profile && profile.assigned_class) || 'ALL';
+        const subject = (profile && profile.assigned_subject) || 'ALL';
+
+        applyUserSession({ role, cls, subject, email: data.user.email });
+        await fetchQuestionsFromCloud();
+      } catch (err) {
+        showLoginError('Cloud authentication error: ' + (err.message || 'Check Supabase URL/Key'));
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Sign In Securely';
+        }
       }
-
-      applyUserSession({ role, cls, subject });
-      await fetchQuestionsFromCloud();
     }
 
     function submitLocalLogin() {
@@ -1572,231 +1554,235 @@
         showLoginError('Invalid Director passcode (Hint: admin123).');
         return;
       }
-      if (role === 'staff') {
-        if (pass !== 'staff123') {
-          showLoginError('Invalid Staff passcode (Hint: staff123).');
-          return;
-        }
-        if (!isCampusIpAllowed()) {
-          showLoginError(`Campus IP Lock Active: Staff login is restricted to School Campus Wi-Fi. Your current IP (${detectedUserIp}) is not authorized.`);
-          return;
-        }
-      }
-      applyUserSession({ role, cls, subject });
-    }
-
-    function quickLogin(role, cls = '10', subject = 'Mathematics') {
-      if (role === 'staff' && !isCampusIpAllowed()) {
-        showLoginError(`Campus IP Lock Active: Staff login is restricted to School Campus Wi-Fi. Your current IP (${detectedUserIp}) is not authorized.`);
+      if (role === 'staff' && pass !== 'staff123') {
+        showLoginError('Invalid Staff passcode (Hint: staff123).');
         return;
       }
       applyUserSession({ role, cls, subject });
     }
 
+    function quickLogin(role, cls = '10', subject = 'Mathematics') {
+      applyUserSession({ role, cls, subject });
+    }
+
     function applyUserSession(userObj) {
       currentUser = userObj;
-      document.getElementById('login-modal').classList.add('hidden');
+      const loginModal = document.getElementById('login-modal');
+      if (loginModal) {
+        loginModal.classList.add('hidden');
+        loginModal.style.display = 'none';
+      }
+      const errBox = document.getElementById('login-error-msg');
+      if (errBox) errBox.classList.add('hidden');
 
       const roleBadge = document.getElementById('role-badge');
-      const btnApp = document.getElementById('btn-download-app');
-      const btnWord = document.getElementById('btn-export-word');
-      const btnSec = document.getElementById('btn-security-settings');
       const selClass = document.getElementById('sel-class');
       const selSubject = document.getElementById('sel-subject');
+      const btnWord = document.getElementById('btn-export-word');
+      const btnDownloadApp = document.getElementById('btn-download-app');
+      const btnSec = document.getElementById('btn-security-settings');
+      const btnSync = document.getElementById('btn-sync-cloud-now');
 
-      if (currentUser.role === 'admin') {
-        roleBadge.textContent = 'DIRECTOR / ADMIN';
-        roleBadge.className = 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-400 text-blue-950';
-        btnApp.classList.remove('hidden');
-        btnWord.classList.remove('hidden');
-        btnSec.classList.remove('hidden');
+      if (userObj.role === 'admin') {
+        roleBadge.textContent = 'DIRECTOR';
         selClass.disabled = false;
         selSubject.disabled = false;
+        btnWord.classList.remove('hidden');
+        btnDownloadApp.classList.remove('hidden');
+        btnSec.classList.remove('hidden');
+        if (supabaseClient && btnSync) btnSync.classList.remove('hidden');
       } else {
-        roleBadge.textContent = `CLASS ${currentUser.cls} • ${currentUser.subject.toUpperCase()} STAFF`;
-        roleBadge.className = 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-400 text-blue-950';
-        btnApp.classList.add('hidden');
-        btnWord.classList.add('hidden');
-        btnSec.classList.add('hidden');
-
-        selClass.value = currentUser.cls;
-        selSubject.value = currentUser.subject;
+        roleBadge.textContent = `STAFF • CLS ${userObj.cls} ${userObj.subject.toUpperCase()}`;
+        selClass.value = userObj.cls;
+        selSubject.value = userObj.subject;
         selClass.disabled = true;
         selSubject.disabled = true;
+        btnWord.classList.add('hidden');
+        btnDownloadApp.classList.add('hidden');
+        btnSec.classList.add('hidden');
+        if (btnSync) btnSync.classList.add('hidden');
       }
 
-      onClassOrSubjectChange();
+      populateSyllabusFilters();
+      generateQuestionPaper(false);
+      renderBankTable();
       showToast(`Signed in as ${roleBadge.textContent}`);
     }
 
     // ==================== QUESTION BANK STORAGE ====================
     function loadQuestionBank() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            const existingIds = new Set(parsed.map(q => q.id));
-            const missingDefaults = DEFAULT_QUESTIONS.filter(q => !existingIds.has(q.id));
-            QUESTION_BANK = [...parsed, ...missingDefaults];
-            if (missingDefaults.length > 0) {
-              localStorage.setItem(STORAGE_KEY, JSON.stringify(QUESTION_BANK));
-            }
-            updateBankBadge();
-            return;
-          }
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const saved = JSON.parse(raw);
+          const byId = new Map(DEFAULT_QUESTIONS.map(q => [q.id, q]));
+          saved.forEach(q => byId.set(q.id, q));
+          QUESTION_BANK = Array.from(byId.values());
+          saveQuestionBank(false);
+        } else {
+          QUESTION_BANK = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+          saveQuestionBank(false);
         }
-      } catch (e) {}
-      QUESTION_BANK = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
-      saveQuestionBank(false);
+      } catch (e) {
+        QUESTION_BANK = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+      }
+      updateBankCountBadge();
     }
 
     function saveQuestionBank(pushCloud = true) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(QUESTION_BANK));
-      updateBankBadge();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(QUESTION_BANK));
+      } catch (e) {}
+      updateBankCountBadge();
       if (pushCloud && supabaseClient) {
         syncBankToCloud(false);
       }
     }
 
-    function updateBankBadge() {
-      const cls = document.getElementById('sel-class')?.value || '10';
-      const subj = document.getElementById('sel-subject')?.value || 'Mathematics';
-      const count = QUESTION_BANK.filter(q => q.cls === cls && q.subject === subj).length;
-      document.getElementById('bank-count-badge').textContent = count;
+    function updateBankCountBadge() {
+      const el = document.getElementById('bank-count-badge');
+      if (el) el.textContent = QUESTION_BANK.length;
     }
 
-    // ==================== MULTI-SELECT SYLLABUS FILTERS ====================
-    function getScopedBank() {
+    // ==================== MULTI-SELECT CHAPTER & EXERCISE FILTERS ====================
+    function getClassSubjectQuestions() {
       const cls = document.getElementById('sel-class').value;
       const subject = document.getElementById('sel-subject').value;
       return QUESTION_BANK.filter(q => q.cls === cls && q.subject === subject);
     }
 
     function onClassOrSubjectChange() {
-      updateBankBadge();
       populateSyllabusFilters();
       generateQuestionPaper(false);
       renderBankTable();
     }
 
     function populateSyllabusFilters() {
-      const scoped = getScopedBank();
-      const units = [...new Set(scoped.map(q => q.unit))].filter(Boolean);
-      const exercises = [...new Set(scoped.map(q => q.exercise))].filter(Boolean);
+      const items = getClassSubjectQuestions();
+      const units = [...new Set(items.map(q => q.unit))];
+      const exercises = [...new Set(items.map(q => q.exercise))];
 
       SELECTED_UNITS = new Set(units);
       SELECTED_EXERCISES = new Set(exercises);
 
       const unitList = document.getElementById('unit-checkbox-list');
-      unitList.innerHTML = units.map(u => `
-        <label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-slate-100 text-xs cursor-pointer">
-          <input type="checkbox" value="${escapeHtml(u)}" checked onchange="onUnitCheckboxToggle(this)" class="rounded text-indigo-600" />
-          <span class="truncate">${escapeHtml(u)}</span>
-        </label>
-      `).join('') || '<div class="text-[11px] text-slate-400 px-2 py-1">No chapters yet</div>';
+      unitList.innerHTML = units.length
+        ? units.map(u => `
+            <label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-slate-50 cursor-pointer text-xs">
+              <input type="checkbox" checked value="${escapeHtml(u)}" onchange="onUnitCheckboxToggle(this)" class="rounded text-indigo-600" />
+              <span class="truncate">${escapeHtml(u)}</span>
+            </label>
+          `).join('')
+        : `<p class="text-[11px] text-slate-400 p-2">No chapters yet. Add questions via "+ Add".</p>`;
 
       const exList = document.getElementById('ex-checkbox-list');
-      exList.innerHTML = exercises.map(ex => `
-        <label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-slate-100 text-xs cursor-pointer">
-          <input type="checkbox" value="${escapeHtml(ex)}" checked onchange="onExerciseCheckboxToggle(this)" class="rounded text-indigo-600" />
-          <span class="truncate">${escapeHtml(ex)}</span>
-        </label>
-      `).join('') || '<div class="text-[11px] text-slate-400 px-2 py-1">No exercises yet</div>';
+      exList.innerHTML = exercises.length
+        ? exercises.map(ex => `
+            <label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-slate-50 cursor-pointer text-xs">
+              <input type="checkbox" checked value="${escapeHtml(ex)}" onchange="onExerciseCheckboxToggle(this)" class="rounded text-indigo-600" />
+              <span class="truncate">${escapeHtml(ex)}</span>
+            </label>
+          `).join('')
+        : `<p class="text-[11px] text-slate-400 p-2">No exercises yet.</p>`;
 
-      updateMultiSummaryLabels(units.length, exercises.length);
+      updateMultiDropdownSummaries(units.length, exercises.length);
     }
 
     function toggleMultiDropdown(id) {
-      const el = document.getElementById(id);
+      const target = document.getElementById(id);
       const otherId = id === 'unit-dropdown' ? 'ex-dropdown' : 'unit-dropdown';
       document.getElementById(otherId).classList.add('hidden');
-      el.classList.toggle('hidden');
+      target.classList.toggle('hidden');
     }
 
     document.addEventListener('click', (e) => {
       if (!e.target.closest('#unit-dropdown') && !e.target.closest('button[onclick*="unit-dropdown"]')) {
-        document.getElementById('unit-dropdown')?.classList.add('hidden');
+        const ud = document.getElementById('unit-dropdown');
+        if (ud) ud.classList.add('hidden');
       }
       if (!e.target.closest('#ex-dropdown') && !e.target.closest('button[onclick*="ex-dropdown"]')) {
-        document.getElementById('ex-dropdown')?.classList.add('hidden');
+        const ed = document.getElementById('ex-dropdown');
+        if (ed) ed.classList.add('hidden');
       }
     });
 
-    function onUnitCheckboxToggle(cb) {
-      if (cb.checked) SELECTED_UNITS.add(cb.value);
-      else SELECTED_UNITS.delete(cb.value);
-      const totalUnits = document.querySelectorAll('#unit-checkbox-list input').length;
-      const totalEx = document.querySelectorAll('#ex-checkbox-list input').length;
-      updateMultiSummaryLabels(totalUnits, totalEx);
+    function onUnitCheckboxToggle(chk) {
+      if (chk.checked) SELECTED_UNITS.add(chk.value);
+      else SELECTED_UNITS.delete(chk.value);
+      const items = getClassSubjectQuestions();
+      const totalUnits = new Set(items.map(q => q.unit)).size;
+      const totalEx = new Set(items.map(q => q.exercise)).size;
+      updateMultiDropdownSummaries(totalUnits, totalEx);
     }
 
-    function onExerciseCheckboxToggle(cb) {
-      if (cb.checked) SELECTED_EXERCISES.add(cb.value);
-      else SELECTED_EXERCISES.delete(cb.value);
-      const totalUnits = document.querySelectorAll('#unit-checkbox-list input').length;
-      const totalEx = document.querySelectorAll('#ex-checkbox-list input').length;
-      updateMultiSummaryLabels(totalUnits, totalEx);
+    function onExerciseCheckboxToggle(chk) {
+      if (chk.checked) SELECTED_EXERCISES.add(chk.value);
+      else SELECTED_EXERCISES.delete(chk.value);
+      const items = getClassSubjectQuestions();
+      const totalUnits = new Set(items.map(q => q.unit)).size;
+      const totalEx = new Set(items.map(q => q.exercise)).size;
+      updateMultiDropdownSummaries(totalUnits, totalEx);
     }
 
-    function selectAllUnits(checked) {
+    function selectAllUnits(flag) {
+      const boxes = document.querySelectorAll('#unit-checkbox-list input[type="checkbox"]');
       SELECTED_UNITS.clear();
-      document.querySelectorAll('#unit-checkbox-list input').forEach(cb => {
-        cb.checked = checked;
-        if (checked) SELECTED_UNITS.add(cb.value);
+      boxes.forEach(b => {
+        b.checked = flag;
+        if (flag) SELECTED_UNITS.add(b.value);
       });
-      const totalUnits = document.querySelectorAll('#unit-checkbox-list input').length;
-      const totalEx = document.querySelectorAll('#ex-checkbox-list input').length;
-      updateMultiSummaryLabels(totalUnits, totalEx);
+      updateMultiDropdownSummaries(boxes.length, document.querySelectorAll('#ex-checkbox-list input[type="checkbox"]').length);
     }
 
-    function selectAllExercises(checked) {
+    function selectAllExercises(flag) {
+      const boxes = document.querySelectorAll('#ex-checkbox-list input[type="checkbox"]');
       SELECTED_EXERCISES.clear();
-      document.querySelectorAll('#ex-checkbox-list input').forEach(cb => {
-        cb.checked = checked;
-        if (checked) SELECTED_EXERCISES.add(cb.value);
+      boxes.forEach(b => {
+        b.checked = flag;
+        if (flag) SELECTED_EXERCISES.add(b.value);
       });
-      const totalUnits = document.querySelectorAll('#unit-checkbox-list input').length;
-      const totalEx = document.querySelectorAll('#ex-checkbox-list input').length;
-      updateMultiSummaryLabels(totalUnits, totalEx);
+      updateMultiDropdownSummaries(document.querySelectorAll('#unit-checkbox-list input[type="checkbox"]').length, boxes.length);
     }
 
-    function updateMultiSummaryLabels(totalUnits, totalEx) {
+    function updateMultiDropdownSummaries(totalUnits, totalEx) {
       const uLabel = document.getElementById('unit-summary-label');
       const eLabel = document.getElementById('ex-summary-label');
-      uLabel.textContent = SELECTED_UNITS.size === totalUnits ? `All Chapters (${totalUnits})` : `${SELECTED_UNITS.size} of ${totalUnits} Selected`;
-      eLabel.textContent = SELECTED_EXERCISES.size === totalEx ? `All Exercises (${totalEx})` : `${SELECTED_EXERCISES.size} of ${totalEx} Selected`;
+      if (SELECTED_UNITS.size === 0) uLabel.textContent = 'None selected';
+      else if (SELECTED_UNITS.size === totalUnits) uLabel.textContent = `All Chapters (${totalUnits})`;
+      else uLabel.textContent = `${SELECTED_UNITS.size} of ${totalUnits} Chapters`;
+
+      if (SELECTED_EXERCISES.size === 0) eLabel.textContent = 'None selected';
+      else if (SELECTED_EXERCISES.size === totalEx) eLabel.textContent = `All Exercises (${totalEx})`;
+      else eLabel.textContent = `${SELECTED_EXERCISES.size} of ${totalEx} Exercises`;
     }
 
-    function setSourcePreset(mode) {
-      const chkBb = document.getElementById('chk-bookback');
-      const chkInt = document.getElementById('chk-interior');
-      if (mode === 'bookback') {
-        chkBb.checked = true;
-        chkInt.checked = false;
-      } else if (mode === 'interior') {
-        chkBb.checked = false;
-        chkInt.checked = true;
-      } else {
-        chkBb.checked = true;
-        chkInt.checked = true;
-      }
+    function setSourcePreset(preset) {
+      const bb = document.getElementById('chk-bookback');
+      const intr = document.getElementById('chk-interior');
+      if (preset === 'bookback') { bb.checked = true; intr.checked = false; }
+      else if (preset === 'interior') { bb.checked = false; intr.checked = true; }
+      else { bb.checked = true; intr.checked = true; }
       onSourceCheckboxChange();
     }
 
     function onSourceCheckboxChange() {
-      const allowBb = document.getElementById('chk-bookback').checked;
-      const allowInt = document.getElementById('chk-interior').checked;
-      if (!allowBb) {
-        ['bp-1m-bb', 'bp-2m-bb', 'bp-5m-bb', 'bp-8m-bb'].forEach(id => document.getElementById(id).value = 0);
-      }
-      if (!allowInt) {
-        ['bp-1m-int', 'bp-2m-int', 'bp-5m-int', 'bp-8m-int'].forEach(id => document.getElementById(id).value = 0);
+      const bb = document.getElementById('chk-bookback').checked;
+      const intr = document.getElementById('chk-interior').checked;
+      if (!bb && intr) {
+        document.getElementById('bp-1m-bb').value = 0;
+        document.getElementById('bp-2m-bb').value = 0;
+        document.getElementById('bp-5m-bb').value = 0;
+        document.getElementById('bp-8m-bb').value = 0;
+      } else if (bb && !intr) {
+        document.getElementById('bp-1m-int').value = 0;
+        document.getElementById('bp-2m-int').value = 0;
+        document.getElementById('bp-5m-int').value = 0;
+        document.getElementById('bp-8m-int').value = 0;
       }
       updateBlueprintTotals();
     }
 
-    // ==================== MEDIUM & BLUEPRINT CALCULATIONS ====================
+    // ==================== MEDIUM & FONT SELECTORS ====================
     function setMedium(med) {
       currentMedium = med;
       ['bilingual', 'tamil', 'english'].forEach(m => {
@@ -1810,82 +1796,122 @@
       renderPaper();
     }
 
-    function updateBlueprintTotals() {
-      const getVal = id => Math.max(0, parseInt(document.getElementById(id).value || '0', 10));
-      const c1 = getVal('bp-1m-bb') + getVal('bp-1m-int');
-      const c2 = getVal('bp-2m-bb') + getVal('bp-2m-int');
-      const c5 = getVal('bp-5m-bb') + getVal('bp-5m-int');
-      const c8 = getVal('bp-8m-bb') + getVal('bp-8m-int');
-
-      const m1 = c1 * 1;
-      const m2 = c2 * 2;
-      const m5 = c5 * 5;
-      const m8 = c8 * 8;
-      const total = m1 + m2 + m5 + m8;
-
-      document.getElementById('bp-1m-sub').textContent = `${c1} × 1 = ${m1}`;
-      document.getElementById('bp-2m-sub').textContent = `${c2} × 2 = ${m2}`;
-      document.getElementById('bp-5m-sub').textContent = `${c5} × 5 = ${m5}`;
-      document.getElementById('bp-8m-sub').textContent = `${c8} × 8 = ${m8}`;
-      document.getElementById('total-marks-pill').textContent = `Total: ${total} Marks`;
+    function getSelectedFontCss() {
+      switch (currentPaperFont) {
+        case 'latha':
+          return "'Latha', 'Noto Serif Tamil', 'Times New Roman', serif";
+        case 'vijaya':
+          return "'Vijaya', 'Noto Serif Tamil', Georgia, serif";
+        case 'noto_sans':
+          return "'Noto Sans Tamil', Arial, Helvetica, sans-serif";
+        case 'nirmala':
+          return "'Nirmala UI', 'Noto Sans Tamil', Calibri, sans-serif";
+        case 'times':
+        default:
+          return "'Noto Serif Tamil', 'Times New Roman', 'Noto Serif', Georgia, serif";
+      }
     }
 
-    // ==================== PAPER GENERATION & ANTI-COPYING SHUFFLER ====================
+    function onPaperFontChange() {
+      currentPaperFont = document.getElementById('sel-paper-font').value;
+      const wrapper = document.getElementById('paper-wrapper');
+      if (wrapper) wrapper.style.fontFamily = getSelectedFontCss();
+      renderPaper();
+    }
+
+    // ==================== BLUEPRINT & GENERATION ====================
+    function updateBlueprintTotals() {
+      const m1 = (Number(document.getElementById('bp-1m-bb').value) || 0) + (Number(document.getElementById('bp-1m-int').value) || 0);
+      const m2 = (Number(document.getElementById('bp-2m-bb').value) || 0) + (Number(document.getElementById('bp-2m-int').value) || 0);
+      const m5 = (Number(document.getElementById('bp-5m-bb').value) || 0) + (Number(document.getElementById('bp-5m-int').value) || 0);
+      const m8 = (Number(document.getElementById('bp-8m-bb').value) || 0) + (Number(document.getElementById('bp-8m-int').value) || 0);
+
+      document.getElementById('bp-1m-sub').textContent = `${m1} × 1 = ${m1}`;
+      document.getElementById('bp-2m-sub').textContent = `${m2} × 2 = ${m2 * 2}`;
+      document.getElementById('bp-5m-sub').textContent = `${m5} × 5 = ${m5 * 5}`;
+      document.getElementById('bp-8m-sub').textContent = `${m8} × 8 = ${m8 * 8}`;
+
+      const grandTotal = m1 + m2 * 2 + m5 * 5 + m8 * 8;
+      document.getElementById('total-marks-pill').textContent = `Total: ${grandTotal} Marks`;
+    }
+
     function shuffleArray(arr) {
-      const copy = [...arr];
-      for (let i = copy.length - 1; i > 0; i--) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
+        [a[i], a[j]] = [a[j], a[i]];
       }
-      return copy;
+      return a;
     }
 
     function pickQuestionsForSection(pool, marks, bbCount, intCount) {
-      const allowBb = document.getElementById('chk-bookback').checked;
+      const allowBB = document.getElementById('chk-bookback').checked;
       const allowInt = document.getElementById('chk-interior').checked;
 
-      const bbPool = allowBb ? shuffleArray(pool.filter(q => q.marks === marks && q.source === 'bookback')) : [];
+      const bbPool = allowBB ? shuffleArray(pool.filter(q => q.marks === marks && q.source === 'bookback')) : [];
       const intPool = allowInt ? shuffleArray(pool.filter(q => q.marks === marks && q.source === 'interior')) : [];
 
-      const pickedBb = bbPool.slice(0, bbCount);
+      const pickedBB = bbPool.slice(0, bbCount);
       const pickedInt = intPool.slice(0, intCount);
-      return [...pickedBb, ...pickedInt];
+      let combined = [...pickedBB, ...pickedInt];
+
+      const needed = (allowBB ? bbCount : 0) + (allowInt ? intCount : 0);
+      if (combined.length < needed) {
+        const usedIds = new Set(combined.map(q => q.id));
+        const fallback = shuffleArray(pool.filter(q =>
+          q.marks === marks &&
+          !usedIds.has(q.id) &&
+          ((allowBB && q.source === 'bookback') || (allowInt && q.source === 'interior'))
+        ));
+        combined = combined.concat(fallback.slice(0, needed - combined.length));
+      }
+      return combined;
     }
 
     function generateQuestionPaper(notify = true) {
-      const scoped = getScopedBank().filter(q => {
-        const uOk = SELECTED_UNITS.size === 0 || SELECTED_UNITS.has(q.unit);
-        const eOk = SELECTED_EXERCISES.size === 0 || SELECTED_EXERCISES.has(q.exercise);
-        return uOk && eOk;
-      });
+      const items = getClassSubjectQuestions().filter(q =>
+        SELECTED_UNITS.has(q.unit) && SELECTED_EXERCISES.has(q.exercise)
+      );
 
-      const getVal = id => Math.max(0, parseInt(document.getElementById(id).value || '0', 10));
-
-      ACTIVE_PAPER.part1 = pickQuestionsForSection(scoped, 1, getVal('bp-1m-bb'), getVal('bp-1m-int'));
-      ACTIVE_PAPER.part2 = pickQuestionsForSection(scoped, 2, getVal('bp-2m-bb'), getVal('bp-2m-int'));
-      ACTIVE_PAPER.part3 = pickQuestionsForSection(scoped, 5, getVal('bp-5m-bb'), getVal('bp-5m-int'));
-      ACTIVE_PAPER.part4 = pickQuestionsForSection(scoped, 8, getVal('bp-8m-bb'), getVal('bp-8m-int'));
+      ACTIVE_PAPER.part1 = pickQuestionsForSection(
+        items, 1,
+        Number(document.getElementById('bp-1m-bb').value) || 0,
+        Number(document.getElementById('bp-1m-int').value) || 0
+      );
+      ACTIVE_PAPER.part2 = pickQuestionsForSection(
+        items, 2,
+        Number(document.getElementById('bp-2m-bb').value) || 0,
+        Number(document.getElementById('bp-2m-int').value) || 0
+      );
+      ACTIVE_PAPER.part3 = pickQuestionsForSection(
+        items, 5,
+        Number(document.getElementById('bp-5m-bb').value) || 0,
+        Number(document.getElementById('bp-5m-int').value) || 0
+      );
+      ACTIVE_PAPER.part4 = pickQuestionsForSection(
+        items, 8,
+        Number(document.getElementById('bp-8m-bb').value) || 0,
+        Number(document.getElementById('bp-8m-int').value) || 0
+      );
 
       renderPaper();
-      if (notify) showToast('Generated fresh bilingual question paper!');
+      if (notify) showToast(`Generated fresh question paper (${ACTIVE_PAPER.setCode}).`);
     }
 
     function shuffleMcqSet() {
-      if (ACTIVE_PAPER.part1.length > 1) {
-        ACTIVE_PAPER.part1 = shuffleArray(ACTIVE_PAPER.part1);
-      }
-      const order = ['SET A', 'SET B', 'SET C', 'SET D'];
-      const nextIdx = (order.indexOf(ACTIVE_PAPER.setCode) + 1) % order.length;
-      ACTIVE_PAPER.setCode = order[nextIdx];
+      const sets = ['SET A', 'SET B', 'SET C', 'SET D'];
+      const curIdx = sets.indexOf(ACTIVE_PAPER.setCode);
+      const nextSet = sets[(curIdx + 1) % sets.length];
+      ACTIVE_PAPER.setCode = nextSet;
+      document.getElementById('sel-set-code').value = nextSet;
+      document.getElementById('active-set-badge').textContent = nextSet;
 
-      document.getElementById('sel-set-code').value = ACTIVE_PAPER.setCode;
-      document.getElementById('active-set-badge').textContent = ACTIVE_PAPER.setCode;
+      const afterNext = sets[(curIdx + 2) % sets.length];
+      document.getElementById('set-label-btn').textContent = `${nextSet.replace('SET ', 'Set ')} → ${afterNext.replace('SET ', '')}`;
 
-      const afterNext = order[(nextIdx + 1) % order.length];
-      document.getElementById('set-label-btn').textContent = `${ACTIVE_PAPER.setCode.replace('SET ', 'Set ')} → ${afterNext.replace('SET ', '')}`;
-
+      ACTIVE_PAPER.part1 = shuffleArray(ACTIVE_PAPER.part1);
       renderPaper();
-      showToast(`Shuffled Part I MCQs only! Switched to ${ACTIVE_PAPER.setCode}`);
+      showToast(`Shuffled Part I MCQs for ${nextSet} (Parts II, III & IV kept in exact order).`);
     }
 
     function onSetCodeChange() {
@@ -1894,266 +1920,244 @@
       renderPaper();
     }
 
-    function getPaperFontCss() {
-      const map = {
-        times: "'Noto Serif Tamil', 'Times New Roman', Latha, serif",
-        latha: "Latha, 'Noto Sans Tamil', 'Times New Roman', serif",
-        vijaya: "Vijaya, 'Noto Serif Tamil', Georgia, serif",
-        noto_sans: "'Noto Sans Tamil', Arial, Nirmala UI, sans-serif",
-        nirmala: "'Nirmala UI', 'Noto Sans Tamil', Calibri, sans-serif"
-      };
-      return map[currentPaperFont] || map.times;
+    // ==================== PAPER RENDERING ====================
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
-    function getWordFontCss() {
-      const map = {
-        times: "Latha, 'Noto Serif Tamil', 'Times New Roman', serif",
-        latha: "Latha, 'Times New Roman', serif",
-        vijaya: "Vijaya, Latha, Georgia, serif",
-        noto_sans: "'Nirmala UI', Latha, Arial, sans-serif",
-        nirmala: "'Nirmala UI', Latha, Calibri, sans-serif"
-      };
-      return map[currentPaperFont] || map.times;
+    function renderFormattedText(raw) {
+      if (!raw) return '';
+      let txt = escapeHtml(raw);
+      txt = txt.replace(/\$\$(.+?)\$\$/g, (_, expr) => `<span class="font-semibold">${formatMathExpr(expr)}</span>`);
+      txt = txt.replace(/\$(.+?)\$/g, (_, expr) => `<span class="font-medium">${formatMathExpr(expr)}</span>`);
+      return txt;
     }
 
-    function onPaperFontChange() {
-      currentPaperFont = document.getElementById('sel-paper-font').value;
-      const wrapper = document.getElementById('paper-wrapper');
-      if (wrapper) {
-        wrapper.style.fontFamily = getPaperFontCss();
-      }
-      renderPaper();
+    function formatMathExpr(expr) {
+      return expr
+        .replace(/\\times/g, '×')
+        .replace(/\\cup/g, '∪')
+        .replace(/\\cap/g, '∩')
+        .replace(/\\subset/g, '⊂')
+        .replace(/\\subseteq/g, '⊆')
+        .replace(/\\in/g, '∈')
+        .replace(/\\notin/g, '∉')
+        .replace(/\\emptyset/g, '∅')
+        .replace(/\\infty/g, '∞')
+        .replace(/\\equiv/g, '≡')
+        .replace(/\\pmod\{([^}]+)\}/g, '(mod $1)')
+        .replace(/\\le/g, '≤')
+        .replace(/\\ge/g, '≥')
+        .replace(/\\ne/g, '≠')
+        .replace(/\\pm/g, '±')
+        .replace(/\\circ/g, '∘')
+        .replace(/\\to/g, '→')
+        .replace(/\\Rightarrow/g, '⇒')
+        .replace(/\\dots/g, '…')
+        .replace(/\\mathbb\{N\}/g, 'ℕ')
+        .replace(/\\mathbb\{W\}/g, '𝕎')
+        .replace(/\\mathbb\{Z\}/g, 'ℤ')
+        .replace(/\\mathbb\{R\}/g, 'ℝ')
+        .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '($1/$2)')
+        .replace(/\\sqrt\{([^}]+)\}/g, '√($1)')
+        .replace(/\\alpha/g, 'α')
+        .replace(/\\beta/g, 'β')
+        .replace(/\\gamma/g, 'γ')
+        .replace(/\\theta/g, 'θ')
+        .replace(/\\text\{([^}]+)\}/g, '$1')
+        .replace(/\^\{([^}]+)\}/g, '<sup>$1</sup>')
+        .replace(/\^([0-9a-zA-Z])/g, '<sup>$1</sup>')
+        .replace(/_\{([^}]+)\}/g, '<sub>$1</sub>')
+        .replace(/_([0-9a-zA-Z])/g, '<sub>$1</sub>')
+        .replace(/\\\{/g, '{')
+        .replace(/\\\}/g, '}')
+        .replace(/\\\\/g, '; ');
     }
 
-    function handleLogoUpload(event) {
-      const file = event.target.files?.[0];
+    function handleLogoUpload(e) {
+      const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = e => {
-        customLogoDataUrl = e.target.result;
+      reader.onload = () => {
+        customLogoDataUrl = reader.result;
         renderPaper();
-        showToast('Custom school logo applied!');
+        showToast('Custom school logo updated.');
       };
       reader.readAsDataURL(file);
     }
 
-    // ==================== LIVE EXAM PAPER RENDERING ====================
-    function getLogoHtml(className = 'w-14 h-14') {
+    function getLogoMarkup(sizeClass = 'w-14 h-14') {
       if (customLogoDataUrl) {
-        return `<img src="${customLogoDataUrl}" alt="School Logo" class="${className} object-contain" />`;
+        return `<img src="${customLogoDataUrl}" alt="School Logo" class="${sizeClass} object-contain" />`;
       }
-      return `<div class="${className}">${HHSS_CREST_SVG}</div>`;
+      return `<div class="${sizeClass}">${HHSS_CREST_SVG}</div>`;
     }
 
-    function formatQuestionBlock(q, qNum, partKey, idx) {
-      const taClean = (q.ta || '').replace(/^\[(Creative|உயர்சிந்தனை)\]\s*/i, '');
-      const enClean = (q.en || '').replace(/^\[(Creative|உயர்சிந்தனை)\]\s*/i, '');
+    function renderQuestionPrompt(q, qNum) {
+      const taHtml = renderFormattedText(q.ta);
+      const enHtml = renderFormattedText(q.en);
 
-      let bodyHtml = '';
-
-      if (q.marks === 1) {
-        const taOpts = (q.optTa && q.optTa.length === 4)
-          ? `<div class="grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-1 text-[13px] mt-1 pl-1">
-               ${q.optTa.map(o => `<span>${o}</span>`).join('')}
-             </div>`
-          : '';
-        const enOpts = (q.optEn && q.optEn.length === 4)
-          ? `<div class="grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-1 text-[13px] mt-1 pl-1">
-               ${q.optEn.map(o => `<span>${o}</span>`).join('')}
-             </div>`
-          : '';
-
-        if (currentMedium === 'bilingual') {
-          bodyHtml = `
-            <div class="space-y-1">
-              ${taClean ? `<div class="font-medium leading-relaxed">${taClean}${taOpts}</div>` : ''}
-              ${enClean ? `<div class="leading-relaxed">${enClean}${enOpts}</div>` : ''}
-            </div>
-          `;
-        } else if (currentMedium === 'tamil') {
-          bodyHtml = `<div class="font-medium leading-relaxed">${taClean || enClean}${taOpts}</div>`;
-        } else {
-          bodyHtml = `<div class="leading-relaxed">${enClean || taClean}${enOpts}</div>`;
+      if (currentMedium === 'tamil') {
+        let html = `<div class="font-medium leading-relaxed"><span class="font-bold mr-1.5">${qNum}.</span>${taHtml || enHtml}</div>`;
+        if (q.marks === 1 && q.optTa && q.optTa.length) {
+          html += `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pl-5 pt-1 text-[13px]">${q.optTa.map(o => `<div>${renderFormattedText(o)}</div>`).join('')}</div>`;
         }
-      } else {
-        if (currentMedium === 'bilingual') {
-          bodyHtml = `
-            <div class="space-y-1">
-              ${taClean ? `<div class="font-medium leading-relaxed">${taClean}</div>` : ''}
-              ${enClean ? `<div class="leading-relaxed">${enClean}</div>` : ''}
-            </div>
-          `;
-        } else if (currentMedium === 'tamil') {
-          bodyHtml = `<div class="font-medium leading-relaxed">${taClean || enClean}</div>`;
-        } else {
-          bodyHtml = `<div class="leading-relaxed">${enClean || taClean}</div>`;
-        }
+        return html;
       }
 
-      return `
-        <div class="group relative flex items-start gap-2.5 py-1.5 rounded-lg hover:bg-slate-50/90 transition">
-          <div class="font-bold min-w-[26px] text-right">${qNum}.</div>
-          <div class="flex-1 text-[14px]">${bodyHtml}</div>
-          <div class="no-print shrink-0 flex items-center gap-1 opacity-85 group-hover:opacity-100">
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${q.source === 'bookback' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${q.source === 'bookback' ? 'BB' : 'INT'}</span>
-            <button type="button" onclick="openQuestionModal('${q.id}')" title="Edit Question" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 text-[11px] font-bold border border-slate-200">✎ Edit</button>
-            <button type="button" onclick="openSwapModal('${partKey}', ${idx})" title="Swap Question" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-900 text-[11px] font-bold border border-slate-200">⇄ Swap</button>
-            <button type="button" onclick="removeQuestionFromPaper('${partKey}', ${idx})" title="Remove Question" class="px-1.5 py-0.5 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold border border-rose-200">✕</button>
-          </div>
-        </div>
-      `;
+      if (currentMedium === 'english') {
+        let html = `<div class="font-medium leading-relaxed"><span class="font-bold mr-1.5">${qNum}.</span>${enHtml || taHtml}</div>`;
+        if (q.marks === 1 && q.optEn && q.optEn.length) {
+          html += `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pl-5 pt-1 text-[13px]">${q.optEn.map(o => `<div>${renderFormattedText(o)}</div>`).join('')}</div>`;
+        }
+        return html;
+      }
+
+      // Bilingual: Tamil first, then Tamil options, then English, then English options
+      let html = '';
+      if (taHtml) {
+        html += `<div class="font-medium leading-relaxed"><span class="font-bold mr-1.5">${qNum}.</span>${taHtml}</div>`;
+        if (q.marks === 1 && q.optTa && q.optTa.length) {
+          html += `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pl-5 pt-0.5 pb-1 text-[13px]">${q.optTa.map(o => `<div>${renderFormattedText(o)}</div>`).join('')}</div>`;
+        }
+      }
+      if (enHtml) {
+        html += `<div class="leading-relaxed ${taHtml ? 'pl-5 text-slate-800' : 'font-medium'}">${taHtml ? '' : `<span class="font-bold mr-1.5">${qNum}.</span>`}${enHtml}</div>`;
+        if (q.marks === 1 && q.optEn && q.optEn.length) {
+          html += `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pl-5 pt-0.5 text-[13px]">${q.optEn.map(o => `<div>${renderFormattedText(o)}</div>`).join('')}</div>`;
+        }
+      }
+      return html;
     }
 
     function renderPaper() {
-      const schoolName = document.getElementById('inp-school').value.trim() || 'HINDU HIGHER SECONDARY SCHOOL';
-      const subSchool = document.getElementById('inp-subschool').value.trim();
-      const examTitle = document.getElementById('inp-exam').value.trim();
-      const timeText = document.getElementById('inp-time').value.trim();
+      const school = document.getElementById('inp-school').value.trim() || 'HINDU HIGHER SECONDARY SCHOOL';
+      const subschool = document.getElementById('inp-subschool').value.trim();
+      const exam = document.getElementById('inp-exam').value.trim();
+      const time = document.getElementById('inp-time').value.trim();
       const cls = document.getElementById('sel-class').value;
       const subject = document.getElementById('sel-subject').value;
-      const showWatermark = document.getElementById('chk-watermark').checked;
+      const showWm = document.getElementById('chk-watermark').checked;
       const showKey = document.getElementById('chk-answerkey').checked;
 
-      const wrapper = document.getElementById('paper-wrapper');
-      if (wrapper) {
-        wrapper.style.fontFamily = getPaperFontCss();
-      }
-
       const wmDiv = document.getElementById('paper-watermark');
-      wmDiv.innerHTML = showWatermark ? getLogoHtml('w-80 h-80') : '';
+      wmDiv.innerHTML = showWm ? getLogoMarkup('w-80 h-80') : '';
 
-      const actualTotalMarks =
-        ACTIVE_PAPER.part1.length * 1 +
-        ACTIVE_PAPER.part2.length * 2 +
-        ACTIVE_PAPER.part3.length * 5 +
-        ACTIVE_PAPER.part4.length * 8;
+      const p1 = ACTIVE_PAPER.part1;
+      const p2 = ACTIVE_PAPER.part2;
+      const p3 = ACTIVE_PAPER.part3;
+      const p4 = ACTIVE_PAPER.part4;
 
-      const totalQCount =
-        ACTIVE_PAPER.part1.length +
-        ACTIVE_PAPER.part2.length +
-        ACTIVE_PAPER.part3.length +
-        ACTIVE_PAPER.part4.length;
-
-      document.getElementById('paper-stats-label').textContent = `${totalQCount} Questions | ${actualTotalMarks} Marks`;
+      const totalQ = p1.length + p2.length + p3.length + p4.length;
+      const totalMarks = p1.length * 1 + p2.length * 2 + p3.length * 5 + p4.length * 8;
+      document.getElementById('paper-stats-label').textContent = `${totalQ} Questions | ${totalMarks} Marks`;
 
       let qCounter = 1;
-      const answerList = [];
+      const renderSection = (titleTa, titleEn, partKey, list, markPerQ) => {
+        if (!list.length) return '';
+        const secHeading = currentMedium === 'tamil'
+          ? titleTa
+          : currentMedium === 'english'
+            ? titleEn
+            : `${titleTa} / ${titleEn}`;
 
-      const renderSection = (titleTa, titleEn, subTa, subEn, items, partKey, markEach) => {
-        if (!items || items.length === 0) return '';
-        let secTitle = `${titleTa} / ${titleEn}`;
-        let secInstr = `${subTa} / ${subEn}`;
-        if (currentMedium === 'tamil') {
-          secTitle = titleTa;
-          secInstr = subTa;
-        } else if (currentMedium === 'english') {
-          secTitle = titleEn;
-          secInstr = subEn;
-        }
-
-        const qHtml = items.map((q, idx) => {
+        const rows = list.map((q, idx) => {
           const num = qCounter++;
-          if (q.ans) answerList.push({ num, ans: q.ans });
-          return formatQuestionBlock(q, num, partKey, idx);
+          const srcTag = q.source === 'interior'
+            ? `<span class="text-[10px] font-sans font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">INT</span>`
+            : `<span class="text-[10px] font-sans font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">BB</span>`;
+          return `
+            <div class="group relative py-1.5 border-b border-dashed border-slate-200 last:border-none flex items-start justify-between gap-2">
+              <div class="flex-1 text-[14px]">${renderQuestionPrompt(q, num)}</div>
+              <div class="no-print shrink-0 flex items-center gap-1 opacity-85 group-hover:opacity-100">
+                ${srcTag}
+                <button type="button" onclick="openQuestionModal('${q.id}')" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 text-[10px] font-sans font-bold border border-slate-300">✎ Edit</button>
+                <button type="button" onclick="openSwapModal('${partKey}', ${idx})" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-900 text-[10px] font-sans font-bold border border-slate-300">⇄ Swap</button>
+                <button type="button" onclick="removeQuestionFromPaper('${partKey}', ${idx})" class="px-1.5 py-0.5 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10px] font-sans font-bold border border-rose-200">✕</button>
+              </div>
+            </div>
+          `;
         }).join('');
 
         return `
           <div class="space-y-2 pt-2">
-            <div class="border-y border-slate-800 py-1.5 px-2 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <div class="font-extrabold text-sm uppercase tracking-wide">${secTitle}</div>
-                <div class="text-xs italic text-slate-700">${secInstr}</div>
-              </div>
+            <div class="flex items-center justify-between bg-slate-100 border-y border-slate-400 px-3 py-1.5">
+              <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wide">${secHeading}</h3>
               <div class="flex items-center gap-2">
-                <span class="font-extrabold text-xs">${items.length} × ${markEach} = ${items.length * markEach}</span>
-                <button type="button" onclick="openQuestionModal(null, ${markEach})" class="no-print px-2 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-bold hover:bg-indigo-700">+ Add ${markEach}M</button>
+                <button type="button" onclick="openQuestionModal(null, ${markPerQ})" class="no-print text-[10px] font-sans font-bold px-2 py-0.5 rounded bg-indigo-600 text-white hover:bg-indigo-700">+ Add ${markPerQ}M</button>
+                <span class="text-xs font-extrabold">${list.length} × ${markPerQ} = ${list.length * markPerQ}</span>
               </div>
             </div>
-            <div class="divide-y divide-slate-100">
-              ${qHtml}
-            </div>
+            <div class="space-y-1">${rows}</div>
           </div>
         `;
       };
 
-      const p1Html = renderSection(
-        'பகுதி - I (ஒரு மதிப்பெண் வினாக்கள்)', 'PART - I (1-Mark MCQs)',
-        'சரியான விடையைத் தேர்ந்தெடுத்து குறியீட்டுடன் விடையினையும் சேர்த்து எழுதுக.', 'Choose the most appropriate answer and write the option code with the corresponding answer.',
-        ACTIVE_PAPER.part1, 'part1', 1
-      );
-
-      const p2Html = renderSection(
-        'பகுதி - II (இரு மதிப்பெண் வினாக்கள்)', 'PART - II (2-Mark Questions)',
-        'கீழ்க்காணும் வினாக்களுக்கு விடையளிக்கவும்.', 'Answer the following questions.',
-        ACTIVE_PAPER.part2, 'part2', 2
-      );
-
-      const p3Html = renderSection(
-        'பகுதி - III (ஐந்து மதிப்பெண் வினாக்கள்)', 'PART - III (5-Mark Questions)',
-        'கீழ்க்காணும் வினாக்களுக்கு விரிவாக விடையளிக்கவும்.', 'Answer the following questions in detail.',
-        ACTIVE_PAPER.part3, 'part3', 5
-      );
-
-      const p4Html = renderSection(
-        'பகுதி - IV (எட்டு மதிப்பெண் வினாக்கள்)', 'PART - IV (8-Mark Questions)',
-        'கீழ்க்காணும் வினாக்களுக்கு விடையளிக்கவும்.', 'Answer the following questions.',
-        ACTIVE_PAPER.part4, 'part4', 8
-      );
-
-      const keyHtml = (showKey && answerList.length > 0) ? `
-        <div class="page-break-before pt-6 mt-8 border-t-2 border-dashed border-slate-400 space-y-3">
-          <div class="text-center font-extrabold text-sm uppercase tracking-wider bg-slate-100 py-1.5 rounded">
-            ANSWER KEY / விடைக்குறிப்பு (${ACTIVE_PAPER.setCode})
+      const allOrdered = [...p1, ...p2, ...p3, ...p4];
+      const answerKeyHtml = showKey && allOrdered.length ? `
+        <div class="page-break-before pt-6 mt-6 border-t-2 border-slate-800 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold uppercase">ANSWER KEY — ${escapeHtml(ACTIVE_PAPER.setCode)}</h3>
+            <span class="text-xs font-bold text-slate-600">Class ${escapeHtml(cls)} • ${escapeHtml(subject)}</span>
           </div>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
-            ${answerList.map(a => `<div class="p-1.5 border border-slate-200 rounded"><strong>${a.num}.</strong> ${a.ans}</div>`).join('')}
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 text-xs">
+            ${allOrdered.map((q, i) => `
+              <div class="flex gap-2 py-0.5 border-b border-slate-100">
+                <span class="font-bold w-7 shrink-0">${i + 1}.</span>
+                <span>${renderFormattedText(q.ans || 'Refer textbook')}</span>
+              </div>
+            `).join('')}
           </div>
         </div>
       ` : '';
 
       document.getElementById('paper-content').innerHTML = `
-        <!-- Header Block -->
+        <!-- Exam Header Block -->
         <div class="border-b-2 border-slate-900 pb-3">
           <div class="flex items-center justify-between gap-3">
-            <div class="shrink-0">${getLogoHtml('w-16 h-16')}</div>
+            ${getLogoMarkup('w-14 h-14 shrink-0')}
             <div class="text-center flex-1">
-              <h1 class="text-lg sm:text-xl font-extrabold tracking-wide uppercase">${escapeHtml(schoolName)}</h1>
-              ${subSchool ? `<div class="text-xs font-bold tracking-widest text-slate-700 uppercase">${escapeHtml(subSchool)}</div>` : ''}
-              <div class="text-xs sm:text-sm font-bold mt-1 uppercase">${escapeHtml(examTitle)}</div>
+              <h2 class="text-base sm:text-lg font-extrabold tracking-wide uppercase">${escapeHtml(school)}</h2>
+              ${subschool ? `<p class="text-xs font-bold text-slate-700">${escapeHtml(subschool)}</p>` : ''}
+              <p class="text-xs sm:text-sm font-bold uppercase mt-0.5">${escapeHtml(exam)}</p>
             </div>
-            <div class="shrink-0 text-right">
-              <span class="inline-block border-2 border-slate-900 px-2.5 py-1 font-extrabold text-xs tracking-wider">${escapeHtml(ACTIVE_PAPER.setCode)}</span>
+            <div class="border-2 border-slate-900 px-2.5 py-1 text-center shrink-0">
+              <div class="text-[10px] font-bold uppercase">Code</div>
+              <div class="text-xs font-extrabold">${escapeHtml(ACTIVE_PAPER.setCode)}</div>
             </div>
           </div>
 
-          <div class="mt-3 pt-2 border-t border-slate-400 flex flex-wrap items-center justify-between text-xs font-bold gap-2">
-            <span>CLASS / வகுப்பு : ${escapeHtml(cls)}</span>
-            <span>SUBJECT / பாடம் : ${escapeHtml(subject.toUpperCase())}</span>
-            <span>TIME / நேரம் : ${escapeHtml(timeText)}</span>
-            <span>MAX. MARKS / மொத்த மதிப்பெண்கள் : ${actualTotalMarks}</span>
+          <div class="flex flex-wrap items-center justify-between gap-2 mt-3 pt-2 border-t border-slate-400 text-xs font-bold">
+            <span>Class: ${escapeHtml(cls)}</span>
+            <span>Subject: ${escapeHtml(subject)}</span>
+            <span>Time: ${escapeHtml(time)}</span>
+            <span>Max. Marks: ${totalMarks}</span>
           </div>
         </div>
 
-        ${p1Html}
-        ${p2Html}
-        ${p3Html}
-        ${p4Html}
-        ${keyHtml}
+        ${renderSection('பகுதி - I (சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக)', 'PART - I (Choose the Correct Answer)', 'part1', p1, 1)}
+        ${renderSection('பகுதி - II (எவையேனும் வினாக்களுக்கு விடையளிக்கவும்)', 'PART - II (Answer the following)', 'part2', p2, 2)}
+        ${renderSection('பகுதி - III (விரிவான விடையளிக்கவும்)', 'PART - III (Answer in detail)', 'part3', p3, 5)}
+        ${renderSection('பகுதி - IV (வரைபடம் / செய்முறை வடிவியல்)', 'PART - IV (Graph / Practical Geometry)', 'part4', p4, 8)}
+
+        ${answerKeyHtml}
       `;
     }
 
     function removeQuestionFromPaper(partKey, idx) {
       ACTIVE_PAPER[partKey].splice(idx, 1);
       renderPaper();
-      showToast('Question removed from paper.');
+      showToast('Question removed from active paper.');
     }
 
     // ==================== ADD / EDIT QUESTION MODAL ====================
     function toggleQmMcqFields() {
-      const marks = parseInt(document.getElementById('qm-marks').value, 10);
-      const box = document.getElementById('qm-mcq-box');
-      if (marks === 1) box.classList.remove('hidden');
-      else box.classList.add('hidden');
+      const m = Number(document.getElementById('qm-marks').value);
+      document.getElementById('qm-mcq-box').classList.toggle('hidden', m !== 1);
     }
 
     function openQuestionModal(qId = null, defaultMarks = 2) {
@@ -2163,7 +2167,7 @@
       if (qId) {
         const q = QUESTION_BANK.find(item => item.id === qId);
         if (!q) return;
-        document.getElementById('qmodal-title').textContent = 'Edit Bilingual Question';
+        document.getElementById('qmodal-title').textContent = 'Edit Question';
         document.getElementById('qm-marks').value = String(q.marks);
         document.getElementById('qm-source').value = q.source;
         document.getElementById('qm-unit').value = q.unit;
@@ -2177,7 +2181,7 @@
         }
         document.getElementById('qm-insert-paper').checked = false;
       } else {
-        document.getElementById('qmodal-title').textContent = 'Compose New Question';
+        document.getElementById('qmodal-title').textContent = `Add New ${defaultMarks}-Mark Question`;
         document.getElementById('qm-marks').value = String(defaultMarks);
         document.getElementById('qm-source').value = 'bookback';
         const firstUnit = [...SELECTED_UNITS][0] || 'Unit 2: Numbers & Sequences';
@@ -2196,62 +2200,60 @@
 
       toggleQmMcqFields();
       modal.classList.remove('hidden');
+      modal.style.display = 'flex';
     }
 
     function closeQuestionModal() {
-      document.getElementById('question-modal').classList.add('hidden');
+      const modal = document.getElementById('question-modal');
+      modal.classList.add('hidden');
+      modal.style.display = 'none';
     }
 
     function saveQuestionModal() {
-      const id = document.getElementById('qm-id').value;
-      const marks = parseInt(document.getElementById('qm-marks').value, 10);
+      const existingId = document.getElementById('qm-id').value;
+      const marks = Number(document.getElementById('qm-marks').value);
       const source = document.getElementById('qm-source').value;
-      const unit = document.getElementById('qm-unit').value.trim() || 'General Unit';
-      const exercise = document.getElementById('qm-exercise').value.trim() || 'General';
+      const unit = document.getElementById('qm-unit').value.trim() || 'Unit 1';
+      const exercise = document.getElementById('qm-exercise').value.trim() || 'Ex 1.1';
       const ta = document.getElementById('qm-ta').value.trim();
       const en = document.getElementById('qm-en').value.trim();
       const ans = document.getElementById('qm-ans').value.trim();
-      const insertToPaper = document.getElementById('qm-insert-paper').checked;
 
       if (!ta && !en) {
         showToast('Please enter Tamil or English question text.');
         return;
       }
 
-      const optTa = [0, 1, 2, 3].map(i => document.getElementById('qm-opt-ta-' + i).value.trim());
-      const optEn = [0, 1, 2, 3].map(i => document.getElementById('qm-opt-en-' + i).value.trim());
+      const optTa = marks === 1 ? [0, 1, 2, 3].map(i => document.getElementById('qm-opt-ta-' + i).value.trim()).filter(Boolean) : [];
+      const optEn = marks === 1 ? [0, 1, 2, 3].map(i => document.getElementById('qm-opt-en-' + i).value.trim()).filter(Boolean) : [];
 
       const cls = document.getElementById('sel-class').value;
       const subject = document.getElementById('sel-subject').value;
 
-      if (id) {
-        const idx = QUESTION_BANK.findIndex(q => q.id === id);
+      let savedObj;
+      if (existingId) {
+        const idx = QUESTION_BANK.findIndex(q => q.id === existingId);
         if (idx !== -1) {
           QUESTION_BANK[idx] = { ...QUESTION_BANK[idx], marks, source, unit, exercise, ta, en, optTa, optEn, ans };
+          savedObj = QUESTION_BANK[idx];
           ['part1', 'part2', 'part3', 'part4'].forEach(pk => {
-            ACTIVE_PAPER[pk] = ACTIVE_PAPER[pk].map(item => item.id === id ? QUESTION_BANK[idx] : item);
+            ACTIVE_PAPER[pk] = ACTIVE_PAPER[pk].map(pq => (pq.id === existingId ? savedObj : pq));
           });
         }
       } else {
-        const newQ = {
-          id: 'q-' + Date.now(),
-          cls,
-          subject,
-          unit,
-          exercise,
-          marks,
-          source,
-          ta,
-          en,
-          optTa,
-          optEn,
-          ans
+        savedObj = {
+          id: 'custom-' + Date.now(),
+          cls, subject, unit, exercise, marks, source, ta, en, optTa, optEn, ans
         };
-        QUESTION_BANK.unshift(newQ);
-        if (insertToPaper) {
-          const partMap = { 1: 'part1', 2: 'part2', 5: 'part3', 8: 'part4' };
-          ACTIVE_PAPER[partMap[marks]].push(newQ);
-        }
+        QUESTION_BANK.unshift(savedObj);
+        SELECTED_UNITS.add(unit);
+        SELECTED_EXERCISES.add(exercise);
+      }
+
+      if (savedObj && document.getElementById('qm-insert-paper').checked) {
+        const partMap = { 1: 'part1', 2: 'part2', 5: 'part3', 8: 'part4' };
+        const pk = partMap[marks] || 'part2';
+        ACTIVE_PAPER[pk].push(savedObj);
       }
 
       saveQuestionBank(true);
@@ -2259,60 +2261,62 @@
       renderPaper();
       renderBankTable();
       closeQuestionModal();
-      showToast('Question saved!');
+      showToast('Question saved successfully.');
     }
 
     // ==================== SWAP QUESTION PICKER ====================
-    function openSwapModal(partKey, idx) {
-      const currentQ = ACTIVE_PAPER[partKey][idx];
-      if (!currentQ) return;
-      SWAP_TARGET = { partKey, index: idx, scope: 'exercise', currentQ };
+    function openSwapModal(partKey, index) {
+      SWAP_TARGET = { partKey, index, scope: 'exercise' };
+      const curQ = ACTIVE_PAPER[partKey][index];
+      if (!curQ) return;
+      document.getElementById('swap-subtitle').textContent = `Replacing ${curQ.marks}-Mark question (${curQ.exercise})`;
       setSwapScope('exercise');
-      document.getElementById('swap-modal').classList.remove('hidden');
+      const modal = document.getElementById('swap-modal');
+      modal.classList.remove('hidden');
+      modal.style.display = 'flex';
     }
 
     function closeSwapModal() {
-      document.getElementById('swap-modal').classList.add('hidden');
+      const modal = document.getElementById('swap-modal');
+      modal.classList.add('hidden');
+      modal.style.display = 'none';
     }
 
     function setSwapScope(scope) {
       SWAP_TARGET.scope = scope;
-      ['exercise', 'unit', 'all'].forEach(sc => {
-        const btn = document.getElementById('swap-scope-' + (sc === 'exercise' ? 'ex' : sc));
-        if (sc === scope) btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white';
-        else btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700';
+      ['exercise', 'unit', 'all'].forEach(s => {
+        const btn = document.getElementById('swap-scope-' + (s === 'exercise' ? 'ex' : s));
+        btn.className = s === scope
+          ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white'
+          : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700';
       });
 
-      const { currentQ, partKey } = SWAP_TARGET;
-      const usedIds = new Set(ACTIVE_PAPER[partKey].map(q => q.id));
+      const curQ = ACTIVE_PAPER[SWAP_TARGET.partKey][SWAP_TARGET.index];
+      const usedIds = new Set([
+        ...ACTIVE_PAPER.part1, ...ACTIVE_PAPER.part2, ...ACTIVE_PAPER.part3, ...ACTIVE_PAPER.part4
+      ].map(q => q.id));
 
-      const candidates = getScopedBank().filter(q => {
-        if (q.marks !== currentQ.marks) return false;
-        if (usedIds.has(q.id)) return false;
-        if (scope === 'exercise') return q.exercise === currentQ.exercise;
-        if (scope === 'unit') return q.unit === currentQ.unit;
-        return true;
-      });
+      let candidates = getClassSubjectQuestions().filter(q => q.marks === curQ.marks && !usedIds.has(q.id));
+      if (scope === 'exercise') candidates = candidates.filter(q => q.exercise === curQ.exercise);
+      else if (scope === 'unit') candidates = candidates.filter(q => q.unit === curQ.unit);
 
-      document.getElementById('swap-subtitle').textContent = `Replacing ${currentQ.marks}-Mark Q (${currentQ.exercise}) • ${candidates.length} alternatives found`;
-
-      const list = document.getElementById('swap-candidates-list');
-      if (candidates.length === 0) {
-        list.innerHTML = `<div class="p-6 text-center text-xs text-slate-500 bg-slate-50 rounded-xl">No unused ${currentQ.marks}-mark questions in this scope. Try "Same Chapter" or "All Chapters in Subject".</div>`;
+      const listEl = document.getElementById('swap-candidates-list');
+      if (!candidates.length) {
+        listEl.innerHTML = `<p class="text-xs text-slate-500 p-4 text-center">No unused ${curQ.marks}-mark questions in this scope. Try "Same Chapter" or "All Chapters in Subject".</p>`;
         return;
       }
 
-      list.innerHTML = candidates.map(c => `
-        <div class="p-3 rounded-xl border border-slate-200 hover:border-indigo-400 bg-slate-50/70 flex items-start justify-between gap-3">
-          <div class="space-y-1 text-xs">
+      listEl.innerHTML = candidates.map(c => `
+        <div class="p-3 rounded-xl border border-slate-200 hover:border-indigo-400 bg-slate-50 flex items-start justify-between gap-3">
+          <div class="text-xs space-y-1">
             <div class="flex items-center gap-1.5">
-              <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold text-[10px]">${escapeHtml(c.exercise)}</span>
-              <span class="px-2 py-0.5 rounded ${c.source === 'bookback' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'} font-bold text-[10px]">${c.source === 'bookback' ? 'Book Back' : 'Interior'}</span>
+              <span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold text-[10px]">${escapeHtml(c.exercise)}</span>
+              <span class="px-1.5 py-0.5 rounded ${c.source === 'interior' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'} font-bold text-[10px]">${c.source === 'interior' ? 'Interior' : 'Book Back'}</span>
             </div>
-            ${c.ta ? `<div class="font-medium text-slate-900">${c.ta}</div>` : ''}
-            ${c.en ? `<div class="text-slate-700">${c.en}</div>` : ''}
+            <div class="font-semibold text-slate-900">${renderFormattedText(c.ta)}</div>
+            <div class="text-slate-700">${renderFormattedText(c.en)}</div>
           </div>
-          <button type="button" onclick="confirmSwapQuestion('${c.id}')" class="shrink-0 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Use This</button>
+          <button type="button" onclick="confirmSwapQuestion('${c.id}')" class="shrink-0 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Select</button>
         </div>
       `).join('');
     }
@@ -2323,28 +2327,23 @@
       ACTIVE_PAPER[SWAP_TARGET.partKey][SWAP_TARGET.index] = replacement;
       renderPaper();
       closeSwapModal();
-      showToast('Question swapped successfully!');
+      showToast('Question swapped.');
     }
 
     // ==================== QUESTION BANK MANAGER TAB ====================
     function switchMainTab(tab) {
-      const genView = document.getElementById('view-generator');
-      const bankView = document.getElementById('view-bank');
-      const btnGen = document.getElementById('tab-btn-generator');
-      const btnBank = document.getElementById('tab-btn-bank');
+      const isGen = tab === 'generator';
+      document.getElementById('view-generator').classList.toggle('hidden', !isGen);
+      document.getElementById('view-bank').classList.toggle('hidden', isGen);
 
-      if (tab === 'generator') {
-        genView.classList.remove('hidden');
-        bankView.classList.add('hidden');
-        btnGen.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-blue-950 shadow';
-        btnBank.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-900/70 hover:bg-blue-800 text-white';
-      } else {
-        genView.classList.add('hidden');
-        bankView.classList.remove('hidden');
-        btnBank.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-blue-950 shadow';
-        btnGen.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-900/70 hover:bg-blue-800 text-white';
-        renderBankTable();
-      }
+      document.getElementById('tab-btn-generator').className = isGen
+        ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-blue-950 shadow'
+        : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-900/70 hover:bg-blue-800 text-white';
+      document.getElementById('tab-btn-bank').className = !isGen
+        ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-blue-950 shadow'
+        : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-900/70 hover:bg-blue-800 text-white';
+
+      if (!isGen) renderBankTable();
     }
 
     function setBankExerciseFilter(ex) {
@@ -2352,268 +2351,220 @@
       renderBankTable();
     }
 
-    function renderBankTable() {
-      const scoped = getScopedBank();
-      const exercises = ['ALL', ...new Set(scoped.map(q => q.exercise).filter(Boolean))];
-
-      document.getElementById('bank-exercise-pills').innerHTML = exercises.map(ex => {
-        const active = ACTIVE_BANK_EX_FILTER === ex;
-        return `<button type="button" onclick="setBankExerciseFilter('${escapeHtml(ex)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${active ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${ex === 'ALL' ? 'All Exercises' : escapeHtml(ex)}</button>`;
-      }).join('');
-
-      const query = (document.getElementById('bank-search')?.value || '').toLowerCase();
-      const mFilter = document.getElementById('bank-filter-marks')?.value || 'ALL';
-      const sFilter = document.getElementById('bank-filter-source')?.value || 'ALL';
-
-      const filtered = scoped.filter(q => {
-        if (ACTIVE_BANK_EX_FILTER !== 'ALL' && q.exercise !== ACTIVE_BANK_EX_FILTER) return false;
-        if (mFilter !== 'ALL' && String(q.marks) !== mFilter) return false;
-        if (sFilter !== 'ALL' && q.source !== sFilter) return false;
-        if (query) {
-          const hay = `${q.ta} ${q.en} ${q.unit} ${q.exercise}`.toLowerCase();
-          if (!hay.includes(query)) return false;
-        }
-        return true;
-      });
-
-      const container = document.getElementById('bank-list-container');
-      if (filtered.length === 0) {
-        container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-xs text-slate-500 border border-slate-200">No matching questions found in this subject.</div>`;
-        return;
-      }
-
-      container.innerHTML = filtered.map(q => {
-        const reclassifyBtn = q.marks === 2
-          ? `<button type="button" onclick="reclassifyMarks('${q.id}', 5)" class="px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-800 text-[11px] font-bold border border-purple-200">→ Push to 5M</button>`
-          : (q.marks === 5
-            ? `<button type="button" onclick="reclassifyMarks('${q.id}', 2)" class="px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-800 text-[11px] font-bold border border-purple-200">→ Push to 2M</button>`
-            : '');
-
-        return `
-          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-            <div class="space-y-1.5 text-xs flex-1">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="px-2 py-0.5 rounded bg-slate-900 text-white font-extrabold text-[10px]">${q.marks} Marks</span>
-                <span class="px-2 py-0.5 rounded ${q.source === 'bookback' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'} font-bold text-[10px]">${q.source === 'bookback' ? 'Book Back' : 'Interior'}</span>
-                <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-bold text-[10px]">${escapeHtml(q.unit)} • ${escapeHtml(q.exercise)}</span>
-              </div>
-              ${q.ta ? `<div class="font-semibold text-slate-900">${q.ta}</div>` : ''}
-              ${q.en ? `<div class="text-slate-700">${q.en}</div>` : ''}
-              ${q.ans ? `<div class="text-[11px] text-emerald-700 font-semibold">Ans: ${q.ans}</div>` : ''}
-            </div>
-            <div class="flex flex-wrap sm:flex-col gap-1.5 shrink-0">
-              <button type="button" onclick="addBankQuestionToPaper('${q.id}')" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold">+ Add to Paper</button>
-              <button type="button" onclick="openQuestionModal('${q.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold">✎ Edit</button>
-              ${reclassifyBtn}
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function reclassifyMarks(qId, newMarks) {
-      const idx = QUESTION_BANK.findIndex(q => q.id === qId);
-      if (idx === -1) return;
-      QUESTION_BANK[idx].marks = newMarks;
+    function reclassifyQuestionMarks(qId, newMarks) {
+      const q = QUESTION_BANK.find(item => item.id === qId);
+      if (!q) return;
+      q.marks = newMarks;
       saveQuestionBank(true);
       renderBankTable();
-      showToast(`Reclassified question to ${newMarks} Marks!`);
+      showToast(`Moved question to ${newMarks}-Mark section.`);
     }
 
     function addBankQuestionToPaper(qId) {
       const q = QUESTION_BANK.find(item => item.id === qId);
       if (!q) return;
       const partMap = { 1: 'part1', 2: 'part2', 5: 'part3', 8: 'part4' };
-      const pk = partMap[q.marks];
-      if (!ACTIVE_PAPER[pk].some(item => item.id === q.id)) {
-        ACTIVE_PAPER[pk].push(q);
-        renderPaper();
-        showToast(`Added ${q.marks}-Mark question to active paper!`);
-      } else {
-        showToast('This question is already on the current paper.');
-      }
+      const pk = partMap[q.marks] || 'part2';
+      ACTIVE_PAPER[pk].push(q);
+      renderPaper();
+      showToast(`Added to active paper (${q.marks}M).`);
     }
 
-    // ==================== EXPORT: PRINT PDF, WORD (.DOC) & STANDALONE HTML ====================
+    function renderBankTable() {
+      const items = getClassSubjectQuestions();
+      const exercises = ['ALL', ...new Set(items.map(q => q.exercise))];
+
+      const pillsEl = document.getElementById('bank-exercise-pills');
+      if (pillsEl) {
+        pillsEl.innerHTML = exercises.map(ex => `
+          <button type="button" onclick="setBankExerciseFilter('${escapeHtml(ex)}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${ACTIVE_BANK_EX_FILTER === ex ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">
+            ${ex === 'ALL' ? 'All Exercises' : escapeHtml(ex)}
+          </button>
+        `).join('');
+      }
+
+      const search = (document.getElementById('bank-search').value || '').toLowerCase();
+      const markFilter = document.getElementById('bank-filter-marks').value;
+      const srcFilter = document.getElementById('bank-filter-source').value;
+
+      const filtered = items.filter(q => {
+        if (ACTIVE_BANK_EX_FILTER !== 'ALL' && q.exercise !== ACTIVE_BANK_EX_FILTER) return false;
+        if (markFilter !== 'ALL' && String(q.marks) !== markFilter) return false;
+        if (srcFilter !== 'ALL' && q.source !== srcFilter) return false;
+        if (search && !(q.ta || '').toLowerCase().includes(search) && !(q.en || '').toLowerCase().includes(search)) return false;
+        return true;
+      });
+
+      const container = document.getElementById('bank-list-container');
+      if (!filtered.length) {
+        container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-xs text-slate-500 border border-slate-200">No matching questions found.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.slice(0, 150).map(q => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+          <div class="space-y-1 text-xs flex-1">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-extrabold">${q.marks}M</span>
+              <span class="px-2 py-0.5 rounded ${q.source === 'interior' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'} font-bold">${q.source === 'interior' ? 'Interior' : 'Book Back'}</span>
+              <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">${escapeHtml(q.unit)} • ${escapeHtml(q.exercise)}</span>
+            </div>
+            <div class="font-semibold text-slate-900 pt-1">${renderFormattedText(q.ta)}</div>
+            <div class="text-slate-700">${renderFormattedText(q.en)}</div>
+            ${q.ans ? `<div class="text-[11px] text-emerald-700 font-semibold pt-0.5">Ans: ${renderFormattedText(q.ans)}</div>` : ''}
+          </div>
+          <div class="flex flex-wrap sm:flex-col gap-1.5 shrink-0">
+            <button type="button" onclick="addBankQuestionToPaper('${q.id}')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold">+ Add to Paper</button>
+            <button type="button" onclick="openQuestionModal('${q.id}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold border border-slate-300">✎ Edit</button>
+            ${q.marks === 2 ? `<button type="button" onclick="reclassifyQuestionMarks('${q.id}', 5)" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 text-[11px] font-bold border border-amber-200">→ Push to 5M</button>` : ''}
+            ${q.marks === 5 ? `<button type="button" onclick="reclassifyQuestionMarks('${q.id}', 2)" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 text-[11px] font-bold border border-amber-200">→ Push to 2M</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== EXPORT: PDF PRINT, ALIGNED WORD (.DOC) & STANDALONE HTML ====================
     function printExamPaper() {
       const cls = document.getElementById('sel-class').value;
-      const subj = document.getElementById('sel-subject').value.replace(/\s+/g, '');
-      const setSlug = ACTIVE_PAPER.setCode.replace(/\s+/g, '_');
-      const prevTitle = document.title;
-      document.title = `HHSS_Class${cls}_${subj}_${setSlug}`;
-      window.print();
-      setTimeout(() => { document.title = prevTitle; }, 1000);
+      const subject = document.getElementById('sel-subject').value;
+      const setCode = ACTIVE_PAPER.setCode.replace(/\s+/g, '_');
+      const fontCss = getSelectedFontCss();
+      const paperHtml = document.getElementById('paper-wrapper').innerHTML;
+
+      const win = window.open('', '_blank');
+      if (!win) {
+        window.print();
+        return;
+      }
+      win.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="UTF-8" />
+          <title>HHSS_Class${cls}_${subject}_${setCode}</title>
+          <script src="https://cdn.tailwindcss.com"><\/script>
+          <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Serif:wght@400;700&family=Noto+Serif+Tamil:wght@400;700&display=swap" rel="stylesheet" />
+          <style>
+            @page { size: A4; margin: 14mm; }
+            body { font-family: ${fontCss}; background: #fff; color: #000; }
+            .no-print { display: none !important; }
+            .page-break-before { page-break-before: always; }
+          </style>
+        </head>
+        <body class="p-2">
+          <div class="relative">${paperHtml}</div>
+          <script>
+            setTimeout(function() { window.print(); }, 650);
+          <\/script>
+        </body>
+        </html>
+      `);
+      win.document.close();
     }
 
-    function buildWordSectionHtml(titleTa, titleEn, subTa, subEn, items, markEach, startNum, answerList) {
-      if (!items || items.length === 0) return { html: '', nextNum: startNum };
-      let secTitle = `${titleTa} / ${titleEn}`;
-      let secInstr = `${subTa} / ${subEn}`;
-      if (currentMedium === 'tamil') {
-        secTitle = titleTa;
-        secInstr = subTa;
-      } else if (currentMedium === 'english') {
-        secTitle = titleEn;
-        secInstr = subEn;
-      }
+    function exportWordDoc() {
+      const school = document.getElementById('inp-school').value.trim() || 'HINDU HIGHER SECONDARY SCHOOL';
+      const subschool = document.getElementById('inp-subschool').value.trim();
+      const exam = document.getElementById('inp-exam').value.trim();
+      const time = document.getElementById('inp-time').value.trim();
+      const cls = document.getElementById('sel-class').value;
+      const subject = document.getElementById('sel-subject').value;
+      const setCode = ACTIVE_PAPER.setCode;
+      const showKey = document.getElementById('chk-answerkey').checked;
+      const fontCss = getSelectedFontCss();
 
-      let qNum = startNum;
-      const rowsHtml = items.map(q => {
-        const num = qNum++;
-        if (q.ans) answerList.push({ num, ans: q.ans });
+      const p1 = ACTIVE_PAPER.part1;
+      const p2 = ACTIVE_PAPER.part2;
+      const p3 = ACTIVE_PAPER.part3;
+      const p4 = ACTIVE_PAPER.part4;
+      const totalMarks = p1.length * 1 + p2.length * 2 + p3.length * 5 + p4.length * 8;
 
-        const taClean = (q.ta || '').replace(/^\[(Creative|உயர்சிந்தனை)\]\s*/i, '');
-        const enClean = (q.en || '').replace(/^\[(Creative|உயர்சிந்தனை)\]\s*/i, '');
+      let qCounter = 1;
+      const renderWordQuestion = (q, num) => {
+        const taHtml = renderFormattedText(q.ta);
+        const enHtml = renderFormattedText(q.en);
 
         const buildOptTable = (opts) => {
-          if (!opts || opts.length !== 4) return '';
-          return `
-            <table style="width:100%; border-collapse:collapse; margin-top:3pt; margin-bottom:4pt; font-size:10.5pt;">
-              <tr>
-                <td style="width:25%; padding:1pt 4pt; vertical-align:top;">${opts[0] || ''}</td>
-                <td style="width:25%; padding:1pt 4pt; vertical-align:top;">${opts[1] || ''}</td>
-                <td style="width:25%; padding:1pt 4pt; vertical-align:top;">${opts[2] || ''}</td>
-                <td style="width:25%; padding:1pt 4pt; vertical-align:top;">${opts[3] || ''}</td>
-              </tr>
-            </table>
-          `;
+          if (!opts || !opts.length) return '';
+          const cells = [0, 1, 2, 3].map(i =>
+            `<td style="width:25%; padding:2pt 4pt; font-size:10.5pt; vertical-align:top;">${renderFormattedText(opts[i] || '')}</td>`
+          ).join('');
+          return `<table style="width:100%; border-collapse:collapse; margin-top:2pt;"><tr>${cells}</tr></table>`;
         };
 
-        let qBody = '';
-        if (q.marks === 1) {
-          const taOpts = buildOptTable(q.optTa);
-          const enOpts = buildOptTable(q.optEn);
-          if (currentMedium === 'bilingual') {
-            qBody = `${taClean ? `<div style="margin-bottom:2pt;">${taClean}</div>${taOpts}` : ''}${enClean ? `<div>${enClean}</div>${enOpts}` : ''}`;
-          } else if (currentMedium === 'tamil') {
-            qBody = `<div>${taClean || enClean}</div>${taOpts}`;
-          } else {
-            qBody = `<div>${enClean || taClean}</div>${enOpts}`;
-          }
+        let bodyHtml = '';
+        if (currentMedium === 'tamil') {
+          bodyHtml += `<div>${taHtml || enHtml}</div>`;
+          if (q.marks === 1) bodyHtml += buildOptTable(q.optTa);
+        } else if (currentMedium === 'english') {
+          bodyHtml += `<div>${enHtml || taHtml}</div>`;
+          if (q.marks === 1) bodyHtml += buildOptTable(q.optEn);
         } else {
-          if (currentMedium === 'bilingual') {
-            qBody = `${taClean ? `<div style="margin-bottom:2pt;">${taClean}</div>` : ''}${enClean ? `<div>${enClean}</div>` : ''}`;
-          } else if (currentMedium === 'tamil') {
-            qBody = `<div>${taClean || enClean}</div>`;
-          } else {
-            qBody = `<div>${enClean || taClean}</div>`;
+          if (taHtml) {
+            bodyHtml += `<div style="margin-bottom:2pt;">${taHtml}</div>`;
+            if (q.marks === 1) bodyHtml += buildOptTable(q.optTa);
+          }
+          if (enHtml) {
+            bodyHtml += `<div style="margin-top:2pt;">${enHtml}</div>`;
+            if (q.marks === 1) bodyHtml += buildOptTable(q.optEn);
           }
         }
 
         return `
           <tr>
-            <td style="width:28pt; vertical-align:top; text-align:right; padding:4pt 6pt 4pt 0; font-weight:bold; font-size:11pt;">${num}.</td>
-            <td style="vertical-align:top; text-align:left; padding:4pt 0; font-size:11pt; line-height:1.45;">${qBody}</td>
+            <td style="width:28pt; vertical-align:top; font-weight:bold; padding:4pt 2pt; font-size:11pt;">${num}.</td>
+            <td style="vertical-align:top; padding:4pt 2pt; font-size:11pt; line-height:1.45;">${bodyHtml}</td>
           </tr>
         `;
-      }).join('');
+      };
 
-      const sectionHtml = `
-        <table style="width:100%; border-collapse:collapse; margin-top:10pt; margin-bottom:6pt; border-top:1pt solid #000; border-bottom:1pt solid #000; background-color:#f8fafc;">
-          <tr>
-            <td style="padding:5pt 6pt; text-align:left; vertical-align:middle;">
-              <div style="font-weight:bold; font-size:11pt;">${secTitle}</div>
-              <div style="font-style:italic; font-size:9.5pt; color:#334155;">${secInstr}</div>
-            </td>
-            <td style="padding:5pt 6pt; text-align:right; vertical-align:middle; font-weight:bold; font-size:11pt; white-space:nowrap;">
-              ${items.length} &times; ${markEach} = ${items.length * markEach}
-            </td>
-          </tr>
-        </table>
-        <table style="width:100%; border-collapse:collapse;">
-          ${rowsHtml}
-        </table>
-      `;
-
-      return { html: sectionHtml, nextNum: qNum };
-    }
-
-    function exportWordDoc() {
-      if (currentUser.role !== 'admin') {
-        showToast('Word (.doc) export is restricted to Director / Admin.');
-        return;
-      }
-      const cls = document.getElementById('sel-class').value;
-      const subj = document.getElementById('sel-subject').value;
-      const subjSlug = subj.replace(/\s+/g, '');
-      const setSlug = ACTIVE_PAPER.setCode.replace(/\s+/g, '_');
-
-      const schoolName = document.getElementById('inp-school').value.trim() || 'HINDU HIGHER SECONDARY SCHOOL';
-      const subSchool = document.getElementById('inp-subschool').value.trim();
-      const examTitle = document.getElementById('inp-exam').value.trim();
-      const timeText = document.getElementById('inp-time').value.trim();
-      const showKey = document.getElementById('chk-answerkey').checked;
-      const wordFont = getWordFontCss();
-
-      const actualTotalMarks =
-        ACTIVE_PAPER.part1.length * 1 +
-        ACTIVE_PAPER.part2.length * 2 +
-        ACTIVE_PAPER.part3.length * 5 +
-        ACTIVE_PAPER.part4.length * 8;
-
-      const answerList = [];
-      let qCursor = 1;
-
-      const s1 = buildWordSectionHtml(
-        'பகுதி - I (ஒரு மதிப்பெண் வினாக்கள்)', 'PART - I (1-Mark MCQs)',
-        'சரியான விடையைத் தேர்ந்தெடுத்து குறியீட்டுடன் விடையினையும் சேர்த்து எழுதுக.', 'Choose the most appropriate answer and write the option code with the corresponding answer.',
-        ACTIVE_PAPER.part1, 1, qCursor, answerList
-      );
-      qCursor = s1.nextNum;
-
-      const s2 = buildWordSectionHtml(
-        'பகுதி - II (இரு மதிப்பெண் வினாக்கள்)', 'PART - II (2-Mark Questions)',
-        'கீழ்க்காணும் வினாக்களுக்கு விடையளிக்கவும்.', 'Answer the following questions.',
-        ACTIVE_PAPER.part2, 2, qCursor, answerList
-      );
-      qCursor = s2.nextNum;
-
-      const s3 = buildWordSectionHtml(
-        'பகுதி - III (ஐந்து மதிப்பெண் வினாக்கள்)', 'PART - III (5-Mark Questions)',
-        'கீழ்க்காணும் வினாக்களுக்கு விரிவாக விடையளிக்கவும்.', 'Answer the following questions in detail.',
-        ACTIVE_PAPER.part3, 5, qCursor, answerList
-      );
-      qCursor = s3.nextNum;
-
-      const s4 = buildWordSectionHtml(
-        'பகுதி - IV (எட்டு மதிப்பெண் வினாக்கள்)', 'PART - IV (8-Mark Questions)',
-        'கீழ்க்காணும் வினாக்களுக்கு விடையளிக்கவும்.', 'Answer the following questions.',
-        ACTIVE_PAPER.part4, 8, qCursor, answerList
-      );
-
-      let keyTableHtml = '';
-      if (showKey && answerList.length > 0) {
-        const keyRows = [];
-        for (let i = 0; i < answerList.length; i += 3) {
-          const c1 = answerList[i] ? `<strong>${answerList[i].num}.</strong> ${answerList[i].ans}` : '';
-          const c2 = answerList[i + 1] ? `<strong>${answerList[i + 1].num}.</strong> ${answerList[i + 1].ans}` : '';
-          const c3 = answerList[i + 2] ? `<strong>${answerList[i + 2].num}.</strong> ${answerList[i + 2].ans}` : '';
-          keyRows.push(`
+      const renderWordSection = (titleTa, titleEn, list, markPerQ) => {
+        if (!list.length) return '';
+        const secHeading = currentMedium === 'tamil'
+          ? titleTa
+          : currentMedium === 'english'
+            ? titleEn
+            : `${titleTa} / ${titleEn}`;
+        const rows = list.map(q => renderWordQuestion(q, qCounter++)).join('');
+        return `
+          <table style="width:100%; border-collapse:collapse; margin-top:10pt; margin-bottom:4pt; background:#f1f5f9; border-top:1pt solid #334155; border-bottom:1pt solid #334155;">
             <tr>
-              <td style="width:33.3%; border:1pt solid #cbd5e1; padding:4pt 6pt; font-size:10pt;">${c1}</td>
-              <td style="width:33.3%; border:1pt solid #cbd5e1; padding:4pt 6pt; font-size:10pt;">${c2}</td>
-              <td style="width:33.3%; border:1pt solid #cbd5e1; padding:4pt 6pt; font-size:10pt;">${c3}</td>
+              <td style="padding:4pt 6pt; font-weight:bold; font-size:11pt; text-transform:uppercase;">${secHeading}</td>
+              <td style="padding:4pt 6pt; font-weight:bold; font-size:11pt; text-align:right; white-space:nowrap;">${list.length} × ${markPerQ} = ${list.length * markPerQ}</td>
             </tr>
-          `);
-        }
-        keyTableHtml = `
-          <br clear="all" style="page-break-before:always;" />
-          <div style="text-align:center; font-weight:bold; font-size:12pt; border:1pt solid #000; padding:5pt; margin-bottom:8pt; background-color:#f1f5f9;">
-            ANSWER KEY / விடைக்குறிப்பு (${escapeHtml(ACTIVE_PAPER.setCode)})
-          </div>
+          </table>
           <table style="width:100%; border-collapse:collapse;">
-            ${keyRows.join('')}
+            ${rows}
           </table>
         `;
-      }
+      };
+
+      const allOrdered = [...p1, ...p2, ...p3, ...p4];
+      const answerKeyHtml = showKey && allOrdered.length ? `
+        <br clear="all" style="page-break-before:always" />
+        <table style="width:100%; border-collapse:collapse; border-bottom:1.5pt solid #000; margin-bottom:8pt;">
+          <tr>
+            <td style="font-weight:bold; font-size:12pt; padding-bottom:4pt;">ANSWER KEY — ${escapeHtml(setCode)}</td>
+            <td style="font-weight:bold; font-size:10.5pt; text-align:right; padding-bottom:4pt;">Class ${escapeHtml(cls)} • ${escapeHtml(subject)}</td>
+          </tr>
+        </table>
+        <table style="width:100%; border-collapse:collapse; font-size:10.5pt;">
+          ${allOrdered.map((q, i) => `
+            <tr>
+              <td style="width:28pt; font-weight:bold; padding:2pt 4pt; border-bottom:0.5pt solid #e2e8f0;">${i + 1}.</td>
+              <td style="padding:2pt 4pt; border-bottom:0.5pt solid #e2e8f0;">${renderFormattedText(q.ans || 'Refer textbook')}</td>
+            </tr>
+          `).join('')}
+        </table>
+      ` : '';
 
       const wordHtml = `
-        <html xmlns:o='urn:schemas-microsoft-com:office:office'
-              xmlns:w='urn:schemas-microsoft-com:office:word'
-              xmlns='http://www.w3.org/TR/REC-html40'>
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:w="urn:schemas-microsoft-com:office:word"
+              xmlns="http://www.w3.org/TR/REC-html40">
         <head>
           <meta charset="utf-8" />
-          <title>HHSS_Class${cls}_${subjSlug}_${setSlug}</title>
+          <title>HHSS_Class${cls}_${subject}_${setCode.replace(/\s+/g, '_')}</title>
           <!--[if gte mso 9]>
           <xml>
             <w:WordDocument>
@@ -2624,95 +2575,74 @@
           </xml>
           <![endif]-->
           <style>
-            @page Section1 {
-              size: 21.0cm 29.7cm;
-              margin: 1.5cm 1.5cm 1.5cm 1.5cm;
-              mso-header-margin: 1.0cm;
-              mso-footer-margin: 1.0cm;
+            @page WordSection1 {
+              size: 210mm 297mm;
+              margin: 15mm 15mm 15mm 15mm;
             }
-            div.Section1 { page: Section1; }
-            body, table, td, p, div {
-              font-family: ${wordFont};
-              color: #000000;
-            }
+            div.WordSection1 { page: WordSection1; }
+            body { font-family: ${fontCss}; color: #000000; }
           </style>
         </head>
         <body>
-          <div class="Section1">
-            <!-- School Header Table -->
-            <table style="width:100%; border-collapse:collapse; border-bottom:1.5pt solid #000; padding-bottom:6pt;">
+          <div class="WordSection1">
+            <table style="width:100%; border-collapse:collapse; border-bottom:1.5pt solid #000000;">
               <tr>
-                <td style="text-align:center; vertical-align:middle; padding-bottom:4pt;">
-                  <div style="font-size:15pt; font-weight:bold; letter-spacing:0.5pt; text-transform:uppercase;">${escapeHtml(schoolName)}</div>
-                  ${subSchool ? `<div style="font-size:10pt; font-weight:bold; margin-top:2pt;">${escapeHtml(subSchool)}</div>` : ''}
-                  <div style="font-size:11pt; font-weight:bold; margin-top:3pt; text-transform:uppercase;">${escapeHtml(examTitle)}</div>
+                <td style="text-align:center; padding-bottom:6pt;">
+                  <div style="font-size:15pt; font-weight:bold; text-transform:uppercase;">${escapeHtml(school)}</div>
+                  ${subschool ? `<div style="font-size:10.5pt; font-weight:bold;">${escapeHtml(subschool)}</div>` : ''}
+                  <div style="font-size:12pt; font-weight:bold; text-transform:uppercase; margin-top:2pt;">${escapeHtml(exam)}</div>
                 </td>
-                <td style="width:72pt; text-align:right; vertical-align:top;">
-                  <table style="border:1.5pt solid #000; border-collapse:collapse; margin-left:auto;">
-                    <tr>
-                      <td style="padding:3pt 8pt; font-weight:bold; font-size:10.5pt; text-align:center;">${escapeHtml(ACTIVE_PAPER.setCode)}</td>
-                    </tr>
-                  </table>
+                <td style="width:68pt; text-align:center; vertical-align:middle; border:1.5pt solid #000000; padding:4pt;">
+                  <div style="font-size:8.5pt; font-weight:bold;">CODE</div>
+                  <div style="font-size:11pt; font-weight:bold;">${escapeHtml(setCode)}</div>
                 </td>
               </tr>
             </table>
 
-            <!-- Metadata Bar Table -->
-            <table style="width:100%; border-collapse:collapse; border-bottom:1.5pt solid #000; margin-bottom:6pt; font-size:10.5pt; font-weight:bold;">
+            <table style="width:100%; border-collapse:collapse; border-bottom:1pt solid #000000; margin-bottom:8pt; font-size:10.5pt; font-weight:bold;">
               <tr>
-                <td style="padding:4pt 2pt; text-align:left; width:24%;">CLASS / வகுப்பு : ${escapeHtml(cls)}</td>
-                <td style="padding:4pt 2pt; text-align:left; width:34%;">SUBJECT / பாடம் : ${escapeHtml(subj.toUpperCase())}</td>
-                <td style="padding:4pt 2pt; text-align:center; width:20%;">TIME : ${escapeHtml(timeText)}</td>
-                <td style="padding:4pt 2pt; text-align:right; width:22%;">MARKS : ${actualTotalMarks}</td>
+                <td style="padding:4pt 2pt; text-align:left;">Class: ${escapeHtml(cls)}</td>
+                <td style="padding:4pt 2pt; text-align:center;">Subject: ${escapeHtml(subject)}</td>
+                <td style="padding:4pt 2pt; text-align:center;">Time: ${escapeHtml(time)}</td>
+                <td style="padding:4pt 2pt; text-align:right;">Max. Marks: ${totalMarks}</td>
               </tr>
             </table>
 
-            ${s1.html}
-            ${s2.html}
-            ${s3.html}
-            ${s4.html}
-            ${keyTableHtml}
+            ${renderWordSection('பகுதி - I (சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக)', 'PART - I (Choose the Correct Answer)', p1, 1)}
+            ${renderWordSection('பகுதி - II (எவையேனும் வினாக்களுக்கு விடையளிக்கவும்)', 'PART - II (Answer the following)', p2, 2)}
+            ${renderWordSection('பகுதி - III (விரிவான விடையளிக்கவும்)', 'PART - III (Answer in detail)', p3, 5)}
+            ${renderWordSection('பகுதி - IV (வரைபடம் / செய்முறை வடிவியல்)', 'PART - IV (Graph / Practical Geometry)', p4, 8)}
+
+            ${answerKeyHtml}
           </div>
         </body>
         </html>
       `;
 
-      const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword' });
+      const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `HHSS_Class${cls}_${subjSlug}_${setSlug}.doc`;
+      a.download = `HHSS_Class${cls}_${subject}_${setCode.replace(/\s+/g, '_')}.doc`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast(`Downloaded HHSS_Class${cls}_${subjSlug}_${setSlug}.doc`);
+      showToast('Aligned Word (.doc) file downloaded.');
     }
 
     function downloadStandaloneApp() {
-      if (currentUser.role !== 'admin') {
-        showToast('App download is restricted to Director / Admin.');
-        return;
-      }
       const htmlSource = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
       const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'HHSS_Question_Paper_Generator.html';
+      a.download = 'HHSS_TN_Question_Paper_Generator.html';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('Downloaded standalone offline app (HHSS_Question_Paper_Generator.html)');
-    }
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+      showToast('Standalone HTML app downloaded.');
     }
   </script>
 </body>
